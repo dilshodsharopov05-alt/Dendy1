@@ -278,7 +278,6 @@
         tg.expand();
         if (tg.setHeaderColor) tg.setHeaderColor('#881400');
 
-        // Siz yuklagan .nes fayllarga moslashtirilgan ro'yxat
         const games = [
             { num: "01", name: "CONTRA", rom: "Contra (AQSh).nes" },
             { num: "02", name: "BATTLE CITY (TANK)", rom: "Jangovar tank (U).nes" },
@@ -382,7 +381,9 @@
 
         function resetConsole() {
             playBeep(320, 0.12);
-            setTimeout(() => location.reload(), 150);
+            setTimeout(() => {
+                window.location.href = window.location.pathname;
+            }, 150);
         }
 
         document.addEventListener('keydown', (e) => {
@@ -394,6 +395,14 @@
         });
 
         renderList();
+
+        // Bot ichidagi alohida o'yin tugmasidan kelganda o'yinni darhol ochish
+        const urlParams = new URLSearchParams(window.location.search);
+        const directGame = urlParams.get('game');
+        if (directGame !== null && games[parseInt(directGame)]) {
+            selectedIndex = parseInt(directGame);
+            launchSelected();
+        }
     </script>
 </body>
 </html>
