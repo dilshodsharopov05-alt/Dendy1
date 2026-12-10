@@ -3,9 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>9999 IN 1 - DENDY</title>
+    <title>9999 IN 1 - DENDY PRO</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js"></script>
+    <!-- 2-Player Online P2P ulanish uchun PeerJS -->
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
         * {
@@ -84,10 +86,10 @@
             position: relative;
             z-index: 5;
             text-align: center;
-            padding-top: 18px;
+            padding-top: 14px;
         }
         .cartridge-title {
-            font-size: 23px;
+            font-size: 22px;
             color: #ffffff;
             letter-spacing: 2px;
             text-shadow: 3px 3px 0px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000;
@@ -96,19 +98,19 @@
             position: relative;
             z-index: 5;
             flex-grow: 1;
-            margin: 14px 12px 6px 12px;
+            margin: 10px 12px 6px 12px;
             overflow-y: auto;
             touch-action: pan-y;
             display: flex;
             flex-direction: column;
-            gap: 12px;
+            gap: 11px;
             padding: 6px 4px;
         }
         .games-container::-webkit-scrollbar { display: none; }
         .game-row {
             display: flex;
             align-items: center;
-            font-size: 13px;
+            font-size: 12px;
             line-height: 1.45;
             color: #ffffff;
             cursor: pointer;
@@ -117,11 +119,11 @@
         }
         .game-row.selected { color: #fff200; }
         .pointer {
-            width: 26px;
+            width: 24px;
             flex-shrink: 0;
             display: inline-block;
             color: #fff200;
-            font-size: 14px;
+            font-size: 13px;
             animation: blinkCursor 0.55s infinite;
         }
         @keyframes blinkCursor {
@@ -134,19 +136,25 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 14px 14px 14px;
-            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 45%);
+            gap: 6px;
+            padding: 10px 10px 14px 10px;
+            background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 45%);
         }
-        .nav-group { display: flex; gap: 10px; }
+        .nav-group { display: flex; gap: 6px; }
         .dendy-btn {
-            background: rgba(0, 0, 0, 0.72);
+            background: rgba(0, 0, 0, 0.78);
             color: #ffffff;
             border: 2px solid #ffffff;
             font-family: 'Press Start 2P', monospace;
-            font-size: 11px;
-            padding: 10px 14px;
+            font-size: 10px;
+            padding: 9px 10px;
             box-shadow: 3px 3px 0px #000000;
             cursor: pointer;
+        }
+        .dendy-btn.add-rom {
+            background: #1b43b8;
+            border-color: #75d5ff;
+            font-size: 9px;
         }
         .dendy-btn.start {
             background: #c82800;
@@ -154,7 +162,7 @@
             border-color: #fff200;
         }
 
-        /* ================= 2. O'YIN EKRANI VA USTKI (OVERLAY) TUGMALAR ================= */
+        /* ================= 2. O'YIN EKRANI VA HUD ================= */
         #game-screen {
             display: none;
             position: relative;
@@ -164,48 +172,49 @@
             overflow: hidden;
         }
 
-        /* Yuqori shaffof boshqaruv paneli */
         .top-hud {
             position: absolute;
-            top: 8px;
-            left: 8px;
-            right: 8px;
+            top: 6px;
+            left: 6px;
+            right: 6px;
             z-index: 50;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
+            flex-wrap: wrap;
+            gap: 4px;
             pointer-events: none;
         }
         #status-text {
-            font-size: 8px;
+            font-size: 7px;
             color: #fff200;
-            background: rgba(0, 0, 0, 0.55);
-            padding: 5px 7px;
+            background: rgba(0, 0, 0, 0.65);
+            padding: 5px 6px;
             border-radius: 4px;
             text-shadow: 1px 1px 0 #000;
-            white-space: nowrap;
+            max-width: 95px;
             overflow: hidden;
             text-overflow: ellipsis;
-            max-width: 110px;
+            white-space: nowrap;
         }
         .hud-actions {
             display: flex;
-            gap: 5px;
+            flex-wrap: wrap;
+            gap: 4px;
             pointer-events: auto;
         }
         .hud-btn {
-            background: rgba(20, 20, 20, 0.78);
+            background: rgba(20, 20, 20, 0.82);
             color: #ffffff;
             border: 1.5px solid rgba(255, 255, 255, 0.7);
             font-family: 'Press Start 2P', monospace;
             font-size: 7px;
-            padding: 6px 7px;
+            padding: 5px 6px;
             border-radius: 4px;
             cursor: pointer;
         }
         .hud-btn.reset {
-            background: rgba(200, 40, 0, 0.85);
+            background: rgba(200, 40, 0, 0.9);
             color: #fff200;
             border-color: #fff200;
         }
@@ -214,24 +223,85 @@
             color: #fff;
             border-color: #fff;
         }
+        .hud-btn.p2-active {
+            background: #1b43b8;
+            color: #75d5ff;
+            border-color: #75d5ff;
+        }
 
-        /* Tahrirlash rejimi yo'riqnomasi */
+        /* Modal oynalar (Chitlar va 2-Player Online) */
+        .modal-box {
+            display: none;
+            position: absolute;
+            top: 44px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 70;
+            background: rgba(10, 10, 15, 0.95);
+            border: 2px solid #fff200;
+            color: #fff;
+            font-size: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            width: 92%;
+            max-width: 360px;
+            max-height: 75vh;
+            overflow-y: auto;
+            touch-action: pan-y;
+        }
+        .modal-title {
+            color: #fff200;
+            font-size: 9px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .cheat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e1e24;
+            border: 1px solid #444;
+            padding: 7px 8px;
+            margin-bottom: 6px;
+            border-radius: 5px;
+        }
+        .cheat-input-row {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+        }
+        .retro-input {
+            flex: 1;
+            background: #000;
+            color: #fff200;
+            border: 1.5px solid #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px;
+            padding: 6px;
+            text-transform: uppercase;
+            user-select: text;
+            touch-action: auto;
+        }
+
+        /* Tahrirlash oynasi */
         #edit-banner {
             display: none;
             position: absolute;
-            top: 40px;
+            top: 42px;
             left: 50%;
             transform: translateX(-50%);
             z-index: 60;
-            background: rgba(0, 0, 0, 0.88);
+            background: rgba(0, 0, 0, 0.9);
             border: 1.5px solid #fff200;
             color: #fff200;
-            font-size: 8px;
+            font-size: 7px;
             padding: 6px 10px;
             border-radius: 6px;
             text-align: center;
             line-height: 1.5;
-            width: 90%;
+            width: 92%;
             max-width: 360px;
         }
         .edit-banner-btns {
@@ -266,11 +336,10 @@
         }
         .control-cluster.editing {
             border: 2px dashed #fff200;
-            background: rgba(255, 242, 0, 0.12);
+            background: rgba(255, 242, 0, 0.14);
             border-radius: 14px;
             padding: 4px;
         }
-
         .scale-tools {
             display: none;
             position: absolute;
@@ -283,9 +352,7 @@
             z-index: 40;
             white-space: nowrap;
         }
-        .control-cluster.editing .scale-tools {
-            display: flex;
-        }
+        .control-cluster.editing .scale-tools { display: flex; }
         .scale-btn {
             background: transparent;
             color: #fff200;
@@ -295,11 +362,11 @@
             padding: 4px 7px;
         }
 
-        /* 8 TOMONLAMA D-PAD (O'rta diagonal tugmalar bilan) */
+        /* 8 TOMONLAMA D-PAD */
         .dpad {
             display: grid;
-            grid-template-columns: 46px 46px 46px;
-            grid-template-rows: 46px 46px 46px;
+            grid-template-columns: 44px 44px 44px;
+            grid-template-rows: 44px 44px 44px;
             gap: 3px;
         }
         .pad-btn {
@@ -308,7 +375,7 @@
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             border-radius: 8px;
             font-family: 'Press Start 2P', monospace;
-            font-size: 12px;
+            font-size: 11px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -316,20 +383,20 @@
         .pad-btn.diag {
             background: rgba(255, 255, 255, 0.1);
             border-color: rgba(255, 255, 255, 0.28);
-            font-size: 10px;
+            font-size: 9px;
             color: rgba(255, 242, 0, 0.85);
         }
         .pad-btn.pressed {
-            background: rgba(255, 242, 0, 0.5);
+            background: rgba(255, 242, 0, 0.55);
             border-color: #fff200;
             color: #000;
         }
 
-        /* SILLIQ ANALOG JOYSTIK (8 tomonlama stik) */
+        /* ANALOG JOYSTIK */
         #analog-stick-zone {
             display: none;
-            width: 144px;
-            height: 144px;
+            width: 138px;
+            height: 138px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.14);
             border: 2px solid rgba(255, 255, 255, 0.45);
@@ -338,50 +405,42 @@
             justify-content: center;
         }
         #analog-knob {
-            width: 58px;
-            height: 58px;
+            width: 54px;
+            height: 54px;
             border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, rgba(255, 242, 0, 0.85), rgba(200, 40, 0, 0.85));
             border: 2px solid #fff200;
-            box-shadow: 0 3px 8px rgba(0,0,0,0.6);
             position: absolute;
             pointer-events: none;
-            transition: transform 0.05s ease-out;
         }
 
-        /* SELECT / START tugmalari */
-        .mid-btns {
-            display: flex;
-            gap: 10px;
-        }
+        /* SELECT / START */
+        .mid-btns { display: flex; gap: 8px; }
         .sys-btn {
             background: rgba(255, 255, 255, 0.18);
             color: rgba(255, 255, 255, 0.9);
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             border-radius: 14px;
-            padding: 9px 10px;
+            padding: 8px 9px;
             font-family: 'Press Start 2P', monospace;
-            font-size: 8px;
+            font-size: 7px;
         }
         .sys-btn.pressed {
             background: rgba(255, 242, 0, 0.45);
             border-color: #fff200;
         }
 
-        /* B / A tugmalari */
-        .ab-btns {
-            display: flex;
-            gap: 14px;
-        }
+        /* B / A */
+        .ab-btns { display: flex; gap: 12px; }
         .ab-btn {
-            width: 58px;
-            height: 58px;
+            width: 56px;
+            height: 56px;
             border-radius: 50%;
             background: rgba(200, 40, 0, 0.38);
             color: rgba(255, 242, 0, 0.95);
             border: 2px solid rgba(255, 242, 0, 0.65);
             font-family: 'Press Start 2P', monospace;
-            font-size: 14px;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -393,6 +452,9 @@
     </style>
 </head>
 <body>
+
+    <!-- Yashirin .nes fayl yuklash inputi -->
+    <input type="file" id="rom-file-input" accept=".nes" style="display:none" onchange="handleLocalRomUpload(event)">
 
     <!-- 1. ASOSIY DENDY MENYUSI -->
     <div id="dendy-menu">
@@ -459,25 +521,63 @@
                 <button class="dendy-btn" onclick="moveSelection(-1)">▲</button>
                 <button class="dendy-btn" onclick="moveSelection(1)">▼</button>
             </div>
+            <button class="dendy-btn add-rom" onclick="document.getElementById('rom-file-input').click()">+ .NES FAYL</button>
             <button class="dendy-btn start" onclick="launchSelected()">START</button>
         </div>
     </div>
 
-    <!-- 2. TO'LIQ EKRAN O'YIN VA USTKI TUGMALAR -->
+    <!-- 2. TO'LIQ EKRAN O'YIN VA BOSHQARUV -->
     <div id="game-screen">
         <!-- Yuqori HUD -->
         <div class="top-hud">
             <span id="status-text">YUKLANMOQDA...</span>
             <div class="hud-actions">
-                <button class="hud-btn" id="stick-mode-btn" onclick="toggleStickMode()">🕹 JOYSTIK</button>
-                <button class="hud-btn" id="edit-layout-btn" onclick="toggleEditMode()">⚙️ JOYLASHUV</button>
+                <button class="hud-btn" id="player-switch-btn" onclick="toggleLocalPlayer()">👤 P1</button>
+                <button class="hud-btn" id="online-p2-btn" onclick="toggleModal('p2-modal')">🌐 2P</button>
+                <button class="hud-btn" id="cheat-btn" onclick="toggleModal('cheat-modal')">⚡ CHIT</button>
+                <button class="hud-btn" id="stick-mode-btn" onclick="toggleStickMode()">🕹 STIK</button>
+                <button class="hud-btn" id="edit-layout-btn" onclick="toggleEditMode()">⚙️</button>
                 <button class="hud-btn reset" onclick="resetConsole()">RESET</button>
             </div>
         </div>
 
+        <!-- CHITLAR OYNASI -->
+        <div class="modal-box" id="cheat-modal">
+            <div class="modal-title">
+                <span>⚡ O'YIN CHITLARI</span>
+                <button class="hud-btn reset" onclick="toggleModal('cheat-modal')">X</button>
+            </div>
+            <div id="preset-cheats-list"></div>
+            <div style="margin-top:8px; color:#aaa; font-size:7px;">Game Genie kodi (6 yoki 8 harf):</div>
+            <div class="cheat-input-row">
+                <input type="text" id="gg-code-input" class="retro-input" maxlength="8" placeholder="MASALAN: SXIOPO">
+                <button class="hud-btn active-edit" onclick="applyCustomGameGenie()">QO'SHISH</button>
+            </div>
+            <div id="cheat-msg" style="color:#00ff66; margin-top:6px; font-size:7px;"></div>
+        </div>
+
+        <!-- 2-PLAYER ONLINE P2P OYNASI -->
+        <div class="modal-box" id="p2-modal">
+            <div class="modal-title">
+                <span>🌐 2-PLAYER (IKKI TELEFON)</span>
+                <button class="hud-btn reset" onclick="toggleModal('p2-modal')">X</button>
+            </div>
+            <div style="line-height:1.5; color:#ddd; margin-bottom:8px;">
+                1-o'yinchi xona kodini do'stiga beradi. Do'sti kodni kiritib <b>2-Pult (P2)</b> bo'lib ulanadi:
+            </div>
+            <div style="background:#1e1e24; padding:7px; border-radius:5px; margin-bottom:8px;">
+                Sizning kodingiz: <span id="my-peer-id" style="color:#fff200;">TAYYORLANMOQDA...</span>
+            </div>
+            <div class="cheat-input-row">
+                <input type="text" id="join-peer-input" class="retro-input" placeholder="DO'ST KODI">
+                <button class="hud-btn active-edit" onclick="connectAsPlayer2()">ULANISH (P2)</button>
+            </div>
+            <div id="p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
+        </div>
+
         <!-- Tahrirlash oynasi -->
         <div id="edit-banner">
-            Bloklarni barmoq bilan suring yoki +/- bilan o'lchamini o'zgartiring.
+            <span id="orient-label">VERTIKAL</span> rejim uchun bloklarni suring yoki +/- bosing.
             <div class="edit-banner-btns">
                 <button class="hud-btn active-edit" onclick="saveAndExitEdit()">✔ SAQLASH</button>
                 <button class="hud-btn reset" onclick="resetLayoutDefault()">↺ TIKLASH</button>
@@ -490,13 +590,12 @@
         </div>
 
         <!-- 1-BLOK: 8-TOMONLAMA D-PAD VA ANALOG JOYSTIK -->
-        <div class="control-cluster" id="cluster-dpad" style="left: 12px; bottom: 22px;">
+        <div class="control-cluster" id="cluster-dpad">
             <div class="scale-tools">
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', 0.1)">+</button>
             </div>
 
-            <!-- 8 tugmali krestovina (o'rta diagonal tugmalar bilan) -->
             <div class="dpad" id="dpad-grid">
                 <button class="pad-btn diag" data-btns="4,6">↖</button>
                 <button class="pad-btn" data-btns="4">▲</button>
@@ -511,14 +610,13 @@
                 <button class="pad-btn diag" data-btns="5,7">↘</button>
             </div>
 
-            <!-- Silliq analog joystik -->
             <div id="analog-stick-zone">
                 <div id="analog-knob"></div>
             </div>
         </div>
 
         <!-- 2-BLOK: SELECT / START -->
-        <div class="control-cluster" id="cluster-mid" style="left: 50%; bottom: 14px; transform: translateX(-50%);">
+        <div class="control-cluster" id="cluster-mid">
             <div class="scale-tools">
                 <button class="scale-btn" onclick="scaleCluster('cluster-mid', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-mid', 0.1)">+</button>
@@ -530,7 +628,7 @@
         </div>
 
         <!-- 3-BLOK: B / A tugmalari -->
-        <div class="control-cluster" id="cluster-ab" style="right: 14px; bottom: 38px;">
+        <div class="control-cluster" id="cluster-ab">
             <div class="scale-tools">
                 <button class="scale-btn" onclick="scaleCluster('cluster-ab', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-ab', 0.1)">+</button>
@@ -581,40 +679,68 @@
             renderList();
         }
 
-        /* ================= D-PAD VA ANALOG JOYSTIK ALMASHTIRISH ================= */
-        let useAnalogStick = localStorage.getItem('dendy_stick_mode') === 'analog';
-
-        function applyStickModeUI() {
-            const dpadGrid = document.getElementById('dpad-grid');
-            const analogZone = document.getElementById('analog-stick-zone');
-            const modeBtn = document.getElementById('stick-mode-btn');
-            if (useAnalogStick) {
-                dpadGrid.style.display = 'none';
-                analogZone.style.display = 'flex';
-                modeBtn.innerText = '✚ 8-TUGMA';
-            } else {
-                dpadGrid.style.display = 'grid';
-                analogZone.style.display = 'none';
-                modeBtn.innerText = '🕹 JOYSTIK';
-            }
+        /* ================= 1. YANGI .NES FAYL YUKLASH ================= */
+        function handleLocalRomUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const bytes = new Uint8Array(e.target.result);
+                let romBinary = "";
+                for (let i = 0; i < bytes.length; i++) {
+                    romBinary += String.fromCharCode(bytes[i]);
+                }
+                const cleanName = file.name.replace(/\.nes$/i, '').toUpperCase().slice(0, 18);
+                games.unshift({ num: "00", name: cleanName, customBinary: romBinary });
+                selectedIndex = 0;
+                renderList();
+                launchSelected();
+            };
+            reader.readAsArrayBuffer(file);
         }
 
-        function toggleStickMode() {
-            useAnalogStick = !useAnalogStick;
-            localStorage.setItem('dendy_stick_mode', useAnalogStick ? 'analog' : 'dpad');
-            applyStickModeUI();
-        }
-
-        /* ================= TUGMALAR JOYLASHUVINI O'ZGARTIRISH ================= */
+        /* ================= 2. VERTIKAL / GORIZONTAL ALOHIDA JOYLASHUV ================= */
         let isEditMode = false;
         const clusterIds = ['cluster-dpad', 'cluster-mid', 'cluster-ab'];
         const clusterScales = { 'cluster-dpad': 1, 'cluster-mid': 1, 'cluster-ab': 1 };
 
+        function getOrientationKey() {
+            return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
+        }
+
+        function applyDefaultPositionsForOrientation(orient) {
+            clusterScales['cluster-dpad'] = 1;
+            clusterScales['cluster-mid'] = 1;
+            clusterScales['cluster-ab'] = 1;
+
+            const dpad = document.getElementById('cluster-dpad');
+            const mid = document.getElementById('cluster-mid');
+            const ab = document.getElementById('cluster-ab');
+
+            if (orient === 'landscape') {
+                // Gorizontal (yotqizilgan) telefon uchun qulay joylashuv
+                dpad.style.cssText = 'left: 22px; bottom: 24px; transform: scale(1);';
+                mid.style.cssText = 'left: 50%; top: 44px; transform: translateX(-50%) scale(0.9);';
+                ab.style.cssText = 'right: 26px; bottom: 32px; transform: scale(1);';
+            } else {
+                // Vertikal (tik) telefon uchun qulay joylashuv
+                dpad.style.cssText = 'left: 12px; bottom: 22px; transform: scale(1);';
+                mid.style.cssText = 'left: 50%; bottom: 14px; transform: translateX(-50%) scale(1);';
+                ab.style.cssText = 'right: 14px; bottom: 38px; transform: scale(1);';
+            }
+        }
+
         function loadSavedLayout() {
             applyStickModeUI();
+            const orient = getOrientationKey();
+            document.getElementById('orient-label').innerText = orient === 'landscape' ? 'GORIZONTAL' : 'VERTIKAL';
+
             try {
-                const saved = JSON.parse(localStorage.getItem('dendy_controls_layout'));
-                if (!saved) return;
+                const saved = JSON.parse(localStorage.getItem('dendy_layout_' + orient));
+                if (!saved) {
+                    applyDefaultPositionsForOrientation(orient);
+                    return;
+                }
                 clusterIds.forEach(id => {
                     const el = document.getElementById(id);
                     if (saved[id] && el) {
@@ -626,8 +752,18 @@
                         el.style.transform = `scale(${clusterScales[id]})`;
                     }
                 });
-            } catch (e) {}
+            } catch (e) {
+                applyDefaultPositionsForOrientation(orient);
+            }
         }
+
+        // Telefon aylantirilganda avtomatik o'sha holat tugmalarini yuklash
+        window.addEventListener('resize', () => {
+            if (document.getElementById('game-screen').style.display === 'block') {
+                if (isEditMode) saveAndExitEdit();
+                loadSavedLayout();
+            }
+        });
 
         function toggleEditMode() {
             isEditMode = !isEditMode;
@@ -658,6 +794,7 @@
 
         function saveAndExitEdit() {
             isEditMode = false;
+            const orient = getOrientationKey();
             document.getElementById('edit-layout-btn').classList.remove('active-edit');
             document.getElementById('edit-banner').style.display = 'none';
             const layoutData = {};
@@ -670,19 +807,13 @@
                     scale: clusterScales[id]
                 };
             });
-            localStorage.setItem('dendy_controls_layout', JSON.stringify(layoutData));
+            localStorage.setItem('dendy_layout_' + orient, JSON.stringify(layoutData));
         }
 
         function resetLayoutDefault() {
-            localStorage.removeItem('dendy_controls_layout');
-            clusterScales['cluster-dpad'] = 1;
-            clusterScales['cluster-mid'] = 1;
-            clusterScales['cluster-ab'] = 1;
-
-            document.getElementById('cluster-dpad').style.cssText = 'left: 12px; bottom: 22px; transform: scale(1);';
-            document.getElementById('cluster-mid').style.cssText = 'left: 50%; bottom: 14px; transform: translateX(-50%) scale(1);';
-            document.getElementById('cluster-ab').style.cssText = 'right: 14px; bottom: 38px; transform: scale(1);';
-
+            const orient = getOrientationKey();
+            localStorage.removeItem('dendy_layout_' + orient);
+            applyDefaultPositionsForOrientation(orient);
             if (isEditMode) {
                 isEditMode = false;
                 document.getElementById('edit-layout-btn').classList.remove('active-edit');
@@ -696,8 +827,7 @@
             let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
 
             const onStart = (e) => {
-                if (!isEditMode) return;
-                if (e.target.classList.contains('scale-btn')) return;
+                if (!isEditMode || e.target.classList.contains('scale-btn')) return;
                 e.preventDefault();
                 const touch = e.touches ? e.touches[0] : e;
                 startX = touch.clientX;
@@ -711,12 +841,11 @@
                 if (!dragging || !isEditMode) return;
                 e.preventDefault();
                 const touch = e.touches ? e.touches[0] : e;
-                el.style.left = Math.max(0, Math.min(window.innerWidth - 60, origLeft + (touch.clientX - startX))) + 'px';
-                el.style.top = Math.max(36, Math.min(window.innerHeight - 60, origTop + (touch.clientY - startY))) + 'px';
+                el.style.left = Math.max(0, Math.min(window.innerWidth - 50, origLeft + (touch.clientX - startX))) + 'px';
+                el.style.top = Math.max(32, Math.min(window.innerHeight - 50, origTop + (touch.clientY - startY))) + 'px';
             };
 
             const onEnd = () => { dragging = false; };
-
             el.addEventListener('touchstart', onStart, { passive: false });
             window.addEventListener('touchmove', onMove, { passive: false });
             window.addEventListener('touchend', onEnd);
@@ -724,6 +853,191 @@
             window.addEventListener('mousemove', onMove);
             window.addEventListener('mouseup', onEnd);
         });
+
+        /* ================= 3. PLAYERS 2 (LOKAL P1/P2 VA ONLINE P2P) ================= */
+        let currentController = 1; // 1 = Player 1, 2 = Player 2
+        let peer = null;
+        let peerConn = null;
+        let isRemotePlayer2 = false; // Agar do'stning o'yiniga P2 bo'lib ulangan bo'lsa
+
+        function toggleLocalPlayer() {
+            currentController = currentController === 1 ? 2 : 1;
+            const btn = document.getElementById('player-switch-btn');
+            btn.innerText = currentController === 1 ? '👤 P1' : '👥 P2';
+            btn.classList.toggle('p2-active', currentController === 2);
+        }
+
+        function initPeerNetwork() {
+            if (peer || typeof Peer === 'undefined') return;
+            const shortCode = 'DENDY-' + Math.floor(1000 + Math.random() * 9000);
+            peer = new Peer(shortCode);
+            peer.on('open', (id) => {
+                document.getElementById('my-peer-id').innerText = id;
+            });
+            // 1-o'yinchi (Host) sifatida 2-o'yinchi tugmalarini qabul qilish
+            peer.on('connection', (conn) => {
+                peerConn = conn;
+                document.getElementById('p2-status').innerText = "✔ 2-O'YINCHI ULANDI! O'yinda 2 PLAYERS ni tanlang.";
+                conn.on('data', (data) => {
+                    if (!nes) return;
+                    if (data.type === 'down') nes.buttonDown(2, data.code);
+                    if (data.type === 'up') nes.buttonUp(2, data.code);
+                });
+            });
+        }
+
+        function connectAsPlayer2() {
+            const hostId = document.getElementById('join-peer-input').value.trim().toUpperCase();
+            if (!hostId || !peer) return;
+            document.getElementById('p2-status').innerText = "ULANMOQDA...";
+            const conn = peer.connect(hostId);
+            conn.on('open', () => {
+                peerConn = conn;
+                isRemotePlayer2 = true;
+                currentController = 2;
+                document.getElementById('player-switch-btn').innerText = '🌐 P2';
+                document.getElementById('player-switch-btn').classList.add('p2-active');
+                document.getElementById('p2-status').innerText = "✔ ULANDI! Endi tugmalaringiz 2-o'yinchi pulti sifatida ishlaydi.";
+            });
+        }
+
+        function sendButtonDown(code) {
+            if (isRemotePlayer2 && peerConn && peerConn.open) {
+                peerConn.send({ type: 'down', code: code });
+            } else if (nes) {
+                nes.buttonDown(currentController, code);
+            }
+        }
+
+        function sendButtonUp(code) {
+            if (isRemotePlayer2 && peerConn && peerConn.open) {
+                peerConn.send({ type: 'up', code: code });
+            } else if (nes) {
+                nes.buttonUp(currentController, code);
+            }
+        }
+
+        /* ================= 4. CHITLAR (RAM PATCH + GAME GENIE) ================= */
+        const activeMemoryLocks = []; // { addr, val }
+        const presetCheats = [
+            { name: "CONTRA: Cheksiz jon (P1)", addr: 0x0032, val: 0x1E },
+            { name: "CONTRA: Cheksiz jon (P2)", addr: 0x0033, val: 0x1E },
+            { name: "CONTRA: Spread (S) qurol", addr: 0x00AA, val: 0x03 },
+            { name: "BATTLE TANK: O'lmaslik (P1)", addr: 0x0051, val: 0x09 },
+            { name: "DUCK TALES: Cheksiz jon", addr: 0x00CA, val: 0x05 },
+            { name: "JACKAL: Cheksiz jon", addr: 0x0053, val: 0x09 }
+        ];
+
+        function renderCheatsUI() {
+            const box = document.getElementById('preset-cheats-list');
+            box.innerHTML = '';
+            presetCheats.forEach((ch, idx) => {
+                const isOn = activeMemoryLocks.some(m => m.addr === ch.addr);
+                const div = document.createElement('div');
+                div.className = 'cheat-item';
+                div.innerHTML = `
+                    <span>${ch.name}</span>
+                    <button class="hud-btn ${isOn ? 'active-edit' : ''}" onclick="togglePresetCheat(${idx})">
+                        ${isOn ? 'YOQILGAN' : 'YOQISH'}
+                    </button>
+                `;
+                box.appendChild(div);
+            });
+        }
+
+        function togglePresetCheat(idx) {
+            const ch = presetCheats[idx];
+            const existingIdx = activeMemoryLocks.findIndex(m => m.addr === ch.addr);
+            if (existingIdx >= 0) {
+                activeMemoryLocks.splice(existingIdx, 1);
+            } else {
+                activeMemoryLocks.push({ addr: ch.addr, val: ch.val });
+            }
+            renderCheatsUI();
+        }
+
+        // Game Genie 6-harfli kod dekoderi (NES ROM patch)
+        const GG_LETTERS = "APZLGITYEOXUKSVN";
+        function decodeGameGenie(code) {
+            code = code.toUpperCase().trim();
+            if (code.length !== 6 && code.length !== 8) return null;
+            const n = [];
+            for (let i = 0; i < code.length; i++) {
+                const idx = GG_LETTERS.indexOf(code[i]);
+                if (idx === -1) return null;
+                n.push(idx);
+            }
+            const address = 0x8000 +
+                ((n[3] & 7) << 12) |
+                ((n[5] & 7) << 8) | ((n[4] & 8) << 8) |
+                ((n[2] & 7) << 4) | ((n[1] & 8) << 4) |
+                (n[4] & 7) | (n[3] & 8);
+
+            let value;
+            if (code.length === 6) {
+                value = ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[5] & 8);
+            } else {
+                value = ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[7] & 8);
+            }
+            return { address, value };
+        }
+
+        function applyCustomGameGenie() {
+            const input = document.getElementById('gg-code-input');
+            const msg = document.getElementById('cheat-msg');
+            const decoded = decodeGameGenie(input.value);
+            if (!decoded || !nes || !nes.rom || !nes.rom.rom) {
+                msg.style.color = '#ff4444';
+                msg.innerText = "Noto'g'ri kod yoki o'yin yuklanmagan!";
+                return;
+            }
+            // ROM banklariga patch qo'llash
+            const offset = (decoded.address - 0x8000) % (nes.rom.rom.length * 0x4000);
+            const bank = Math.floor(offset / 0x4000);
+            const bankOffset = offset % 0x4000;
+            if (nes.rom.rom[bank]) {
+                nes.rom.rom[bank][bankOffset] = decoded.value;
+            }
+            msg.style.color = '#00ff66';
+            msg.innerText = `✔ Game Genie kodi (${input.value.toUpperCase()}) qo'llandi!`;
+            input.value = '';
+        }
+
+        function toggleModal(modalId) {
+            const el = document.getElementById(modalId);
+            const isOpen = el.style.display === 'block';
+            document.getElementById('cheat-modal').style.display = 'none';
+            document.getElementById('p2-modal').style.display = 'none';
+            if (!isOpen) {
+                if (modalId === 'cheat-modal') renderCheatsUI();
+                if (modalId === 'p2-modal') initPeerNetwork();
+                el.style.display = 'block';
+            }
+        }
+
+        /* ================= D-PAD VA ANALOG JOYSTIK ================= */
+        let useAnalogStick = localStorage.getItem('dendy_stick_mode') === 'analog';
+
+        function applyStickModeUI() {
+            const dpadGrid = document.getElementById('dpad-grid');
+            const analogZone = document.getElementById('analog-stick-zone');
+            const modeBtn = document.getElementById('stick-mode-btn');
+            if (useAnalogStick) {
+                dpadGrid.style.display = 'none';
+                analogZone.style.display = 'flex';
+                modeBtn.innerText = '✚ 8-TUGMA';
+            } else {
+                dpadGrid.style.display = 'grid';
+                analogZone.style.display = 'none';
+                modeBtn.innerText = '🕹 STIK';
+            }
+        }
+
+        function toggleStickMode() {
+            useAnalogStick = !useAnalogStick;
+            localStorage.setItem('dendy_stick_mode', useAnalogStick ? 'analog' : 'dpad');
+            applyStickModeUI();
+        }
 
         /* ================= JSNES EMULYATOR ================= */
         let nes = null;
@@ -766,17 +1080,19 @@
             if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
 
             try {
-                const romUrl = new URL(game.rom, window.location.href).href;
-                const resp = await fetch(romUrl);
-                if (!resp.ok) {
-                    status.innerText = "XATO (" + resp.status + "): " + game.rom;
-                    return;
-                }
-                const arrayBuffer = await resp.arrayBuffer();
-                const bytes = new Uint8Array(arrayBuffer);
-                let romBinary = "";
-                for (let i = 0; i < bytes.length; i++) {
-                    romBinary += String.fromCharCode(bytes[i]);
+                let romBinary = game.customBinary || "";
+                if (!romBinary) {
+                    const romUrl = new URL(game.rom, window.location.href).href;
+                    const resp = await fetch(romUrl);
+                    if (!resp.ok) {
+                        status.innerText = "XATO (" + resp.status + "): " + game.rom;
+                        return;
+                    }
+                    const arrayBuffer = await resp.arrayBuffer();
+                    const bytes = new Uint8Array(arrayBuffer);
+                    for (let i = 0; i < bytes.length; i++) {
+                        romBinary += String.fromCharCode(bytes[i]);
+                    }
                 }
 
                 nes = new jsnes.NES({
@@ -798,6 +1114,12 @@
                 status.innerText = game.name;
 
                 function frameLoop() {
+                    // Yoqilgan chitlarni har kadrda xotirada ushlab turish
+                    if (nes && nes.cpu && nes.cpu.mem && activeMemoryLocks.length > 0) {
+                        for (let i = 0; i < activeMemoryLocks.length; i++) {
+                            nes.cpu.mem[activeMemoryLocks[i].addr] = activeMemoryLocks[i].val;
+                        }
+                    }
                     nes.frame();
                     animId = requestAnimationFrame(frameLoop);
                 }
@@ -808,7 +1130,7 @@
             }
         }
 
-        // 1. 8-tomonlama tugmalar (bir vaqtda ikkita yo'nalishni ham bosadi)
+        // 8-tomonlama tugmalar
         document.querySelectorAll('[data-btns]').forEach(btn => {
             const codes = btn.getAttribute('data-btns').split(',').map(Number);
             const press = (e) => {
@@ -816,13 +1138,13 @@
                 e.preventDefault();
                 btn.classList.add('pressed');
                 if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-                if (nes) codes.forEach(c => nes.buttonDown(1, c));
+                codes.forEach(c => sendButtonDown(c));
             };
             const release = (e) => {
                 if (isEditMode) return;
                 e.preventDefault();
                 btn.classList.remove('pressed');
-                if (nes) codes.forEach(c => nes.buttonUp(1, c));
+                codes.forEach(c => sendButtonUp(c));
             };
             btn.addEventListener('touchstart', press, { passive: false });
             btn.addEventListener('touchend', release, { passive: false });
@@ -832,7 +1154,7 @@
             btn.addEventListener('mouseleave', release);
         });
 
-        // 2. Silliq analog joystik logikasi (8 yo'nalishni burchak bo'yicha aniqlaydi)
+        // Analog joystik
         const stickZone = document.getElementById('analog-stick-zone');
         const stickKnob = document.getElementById('analog-knob');
         let stickTouchId = null;
@@ -841,21 +1163,14 @@
         function updateStickDirs(dx, dy, dist) {
             const nextDirs = new Set();
             if (dist > 14) {
-                const angle = Math.atan2(dy, dx) * (180 / Math.PI); // -180 dan +180 gacha
-                // O'ng (7)
+                const angle = Math.atan2(dy, dx) * (180 / Math.PI);
                 if (angle >= -67.5 && angle <= 67.5) nextDirs.add(7);
-                // Chap (6)
                 if (angle >= 112.5 || angle <= -112.5) nextDirs.add(6);
-                // Past (5)
                 if (angle >= 22.5 && angle <= 157.5) nextDirs.add(5);
-                // Tepa (4)
                 if (angle <= -22.5 && angle >= -157.5) nextDirs.add(4);
             }
-
-            if (nes) {
-                activeDirs.forEach(d => { if (!nextDirs.has(d)) nes.buttonUp(1, d); });
-                nextDirs.forEach(d => { if (!activeDirs.has(d)) nes.buttonDown(1, d); });
-            }
+            activeDirs.forEach(d => { if (!nextDirs.has(d)) sendButtonUp(d); });
+            nextDirs.forEach(d => { if (!activeDirs.has(d)) sendButtonDown(d); });
             activeDirs = nextDirs;
         }
 
@@ -864,11 +1179,9 @@
             const cx = rect.left + rect.width / 2;
             const cy = rect.top + rect.height / 2;
             const maxR = (rect.width / 2) - 24;
-
             let dx = clientX - cx;
             let dy = clientY - cy;
             const dist = Math.hypot(dx, dy);
-
             if (dist > maxR) {
                 dx = (dx / dist) * maxR;
                 dy = (dy / dist) * maxR;
