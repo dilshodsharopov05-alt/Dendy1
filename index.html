@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>9999 IN 1 - DENDY</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
         * {
@@ -23,6 +24,7 @@
             display: flex;
             flex-direction: column;
         }
+        /* DENDY 9999 IN 1 MENYU */
         #dendy-menu {
             position: relative;
             width: 100%;
@@ -86,12 +88,7 @@
             font-size: 23px;
             color: #ffffff;
             letter-spacing: 2px;
-            text-shadow:
-                3px 3px 0px #000000,
-               -2px -2px 0px #000000,
-                2px -2px 0px #000000,
-               -2px  2px 0px #000000,
-                0px  4px 0px #000000;
+            text-shadow: 3px 3px 0px #000, -2px -2px 0px #000, 2px -2px 0px #000, -2px 2px 0px #000;
         }
         .games-container {
             position: relative;
@@ -113,16 +110,9 @@
             color: #ffffff;
             cursor: pointer;
             padding: 4px 2px;
-            text-shadow:
-                2px 2px 0px #000000,
-               -1px -1px 0px #000000,
-                1px -1px 0px #000000,
-               -1px  1px 0px #000000,
-                0px  3px 0px #000000;
+            text-shadow: 2px 2px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000;
         }
-        .game-row.selected {
-            color: #fff200;
-        }
+        .game-row.selected { color: #fff200; }
         .pointer {
             width: 26px;
             flex-shrink: 0;
@@ -144,10 +134,7 @@
             padding: 10px 14px 14px 14px;
             background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.78) 45%);
         }
-        .nav-group {
-            display: flex;
-            gap: 10px;
-        }
+        .nav-group { display: flex; gap: 10px; }
         .dendy-btn {
             background: rgba(0, 0, 0, 0.72);
             color: #ffffff;
@@ -158,35 +145,117 @@
             box-shadow: 3px 3px 0px #000000;
             cursor: pointer;
         }
-        .dendy-btn:active {
-            transform: translate(2px, 2px);
-            box-shadow: 1px 1px 0px #000000;
-        }
         .dendy-btn.start {
             background: #c82800;
             color: #fff200;
             border-color: #fff200;
         }
+
+        /* O'YIN EKRANI VA DENDY JOYSTIK */
         #game-screen {
             display: none;
             width: 100%;
             height: 100%;
-            background: #000;
-            position: relative;
+            background: #111;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .top-bar-game {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 6px 10px;
+            background: #222;
+            border-bottom: 2px solid #444;
+        }
+        #status-text {
+            font-size: 9px;
+            color: #fff200;
         }
         #reset-btn {
-            position: absolute;
-            top: 8px;
-            right: 8px;
-            z-index: 99999;
             background: #c82800;
             color: #fff200;
             border: 2px solid #ffffff;
             font-family: 'Press Start 2P', monospace;
             font-size: 9px;
             padding: 6px 8px;
-            box-shadow: 2px 2px 0px #000000;
             cursor: pointer;
+        }
+        .screen-wrapper {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+            overflow: hidden;
+        }
+        canvas#nes-canvas {
+            width: 100%;
+            max-width: 480px;
+            aspect-ratio: 256 / 240;
+            image-rendering: pixelated;
+            background: #000;
+        }
+
+        /* Dendy Joystik Paneli */
+        .gamepad {
+            background: #d8d4c8;
+            border-top: 4px solid #881400;
+            padding: 12px 14px 18px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .dpad {
+            display: grid;
+            grid-template-columns: 44px 44px 44px;
+            grid-template-rows: 44px 44px 44px;
+            gap: 2px;
+        }
+        .pad-btn {
+            background: #222;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .pad-btn:active { background: #555; }
+        .mid-btns {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .sys-btn {
+            background: #333;
+            color: #fff;
+            border: 2px solid #000;
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+        }
+        .ab-btns {
+            display: flex;
+            gap: 14px;
+        }
+        .ab-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #c82800;
+            color: #fff200;
+            border: 3px solid #581000;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 14px;
+            box-shadow: 0 4px 0 #300;
+        }
+        .ab-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #300;
         }
     </style>
 </head>
@@ -199,15 +268,12 @@
                 <rect x="32" y="49" width="44" height="6"/>
                 <rect x="205" y="88" width="85" height="8"/>
                 <rect x="220" y="82" width="52" height="6"/>
-                <rect x="45" y="155" width="60" height="7"/>
             </g>
             <circle cx="175" cy="378" r="46" fill="#fff275"/>
             <circle cx="175" cy="378" r="54" fill="#f8b830" opacity="0.45"/>
             <rect x="0" y="380" width="320" height="100" fill="#581408"/>
             <rect x="0" y="380" width="320" height="6" fill="#c83808"/>
             <rect x="145" y="382" width="60" height="4" fill="#fff275"/>
-            <rect x="155" y="390" width="40" height="4" fill="#f8b830"/>
-            <rect x="163" y="398" width="24" height="3" fill="#fff275"/>
             <polygon points="0,375 95,382 120,415 0,415" fill="#180808"/>
             <rect x="0" y="412" width="320" height="68" fill="#100404"/>
             <g fill="#100404">
@@ -219,7 +285,6 @@
                 <polygon points="42,282 32,256 46,256 45,276"/>
                 <polygon points="43,282 78,266 86,278 60,284"/>
                 <polygon points="43,282 84,294 76,304 54,290"/>
-                <polygon points="42,285 24,316 32,318 41,294"/>
             </g>
             <g fill="#100404">
                 <rect x="276" y="340" width="7" height="75"/>
@@ -229,7 +294,6 @@
                 <polygon points="273,287 232,298 240,308 260,295"/>
                 <polygon points="273,287 268,260 282,260 276,282"/>
                 <polygon points="274,287 308,274 316,286 292,288"/>
-                <polygon points="274,287 312,302 304,312 284,296"/>
             </g>
             <g fill="#100404">
                 <rect x="128" y="366" width="8" height="8"/>
@@ -249,9 +313,6 @@
         <svg class="seagull g2" width="22" height="10" viewBox="0 0 13 6" shape-rendering="crispEdges">
             <path d="M0 2 H2 V1 H4 V2 H6 V4 H7 V2 H9 V1 H11 V2 H13 V3 H11 V2 H9 V3 H7 V5 H6 V3 H4 V2 H2 V3 H0 Z" fill="#100404"/>
         </svg>
-        <svg class="seagull g3" width="18" height="8" viewBox="0 0 13 6" shape-rendering="crispEdges">
-            <path d="M0 2 H2 V1 H4 V2 H6 V4 H7 V2 H9 V1 H11 V2 H13 V3 H11 V2 H9 V3 H7 V5 H6 V3 H4 V2 H2 V3 H0 Z" fill="#100404"/>
-        </svg>
 
         <div class="top-header">
             <div class="cartridge-title">9999 IN 1</div>
@@ -269,8 +330,38 @@
     </div>
 
     <div id="game-screen">
-        <button id="reset-btn" onclick="resetConsole()">RESET</button>
-        <div id="game" style="width:100%; height:100%;"></div>
+        <div class="top-bar-game">
+            <span id="status-text">YUKLANMOQDA...</span>
+            <button id="reset-btn" onclick="resetConsole()">RESET</button>
+        </div>
+
+        <div class="screen-wrapper">
+            <canvas id="nes-canvas" width="256" height="240"></canvas>
+        </div>
+
+        <div class="gamepad">
+            <div class="dpad">
+                <div></div>
+                <button class="pad-btn" data-btn="4">▲</button>
+                <div></div>
+                <button class="pad-btn" data-btn="6">◄</button>
+                <div style="background:#111;border-radius:4px;"></div>
+                <button class="pad-btn" data-btn="7">►</button>
+                <div></div>
+                <button class="pad-btn" data-btn="5">▼</button>
+                <div></div>
+            </div>
+
+            <div class="mid-btns">
+                <button class="sys-btn" data-btn="2">SELECT</button>
+                <button class="sys-btn" data-btn="3">START</button>
+            </div>
+
+            <div class="ab-btns">
+                <button class="ab-btn" data-btn="1">B</button>
+                <button class="ab-btn" data-btn="0">A</button>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -278,125 +369,144 @@
         tg.expand();
         if (tg.setHeaderColor) tg.setHeaderColor('#881400');
 
+        // GitHub-dagi asl inglizcha fayl nomlariga 100% mos ro'yxat
         const games = [
-            { num: "01", name: "CONTRA", rom: "Contra (AQSh).nes" },
-            { num: "02", name: "BATTLE CITY (TANK)", rom: "Jangovar tank (U).nes" },
-            { num: "03", name: "DUCK TALES", rom: "DuckTales (AQSh).nes" },
-            { num: "04", name: "JACKAL", rom: "Chakal (AQSh).nes" },
-            { num: "05", name: "TETRIS", rom: "Tetris (AQSh) (Tengen) (Unl).nes" },
-            { num: "06", name: "SUPER CONTRA", rom: "Qarama-qarshi kuchlar (AQSh).nes" },
-            { num: "07", name: "150 IN 1 PACK", rom: "150 ta 1 ta (Mapper 202) [1-bet][!].nes" },
-            { num: "08", name: "350 IN 1 PACK", rom: "350 ta 1 ta (Menyu).nes" }
+            { num: "01", name: "CONTRA", rom: "Contra (USA).nes" },
+            { num: "02", name: "BATTLE TANK", rom: "Battle Tank (U).nes" },
+            { num: "03", name: "DUCK TALES", rom: "DuckTales (USA).nes" },
+            { num: "04", name: "JACKAL", rom: "Jackal (USA).nes" },
+            { num: "05", name: "TETRIS", rom: "Tetris (USA) (Tengen) (Unl).nes" },
+            { num: "06", name: "CONTRA FORCE", rom: "Contra Force (USA).nes" },
+            { num: "07", name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes" },
+            { num: "08", name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" }
         ];
 
         let selectedIndex = 0;
         const listContainer = document.getElementById('game-list');
-
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        function playBeep(freq, duration) {
-            try {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'square';
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
-        }
 
         function renderList() {
             listContainer.innerHTML = '';
             games.forEach((g, idx) => {
                 const row = document.createElement('div');
                 row.className = 'game-row' + (idx === selectedIndex ? ' selected' : '');
-                row.innerHTML = `
-                    <span class="pointer">${idx === selectedIndex ? '►' : ''}</span>
-                    <span>${g.num}. ${g.name}</span>
-                `;
+                row.innerHTML = `<span class="pointer">${idx === selectedIndex ? '►' : ''}</span><span>${g.num}. ${g.name}</span>`;
                 row.onclick = () => {
-                    if (selectedIndex === idx) {
-                        launchSelected();
-                    } else {
-                        selectedIndex = idx;
-                        playBeep(660, 0.07);
-                        renderList();
-                    }
+                    if (selectedIndex === idx) launchSelected();
+                    else { selectedIndex = idx; renderList(); }
                 };
                 listContainer.appendChild(row);
             });
-
-            const activeEl = listContainer.children[selectedIndex];
-            if (activeEl) {
-                activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-            }
         }
 
         function moveSelection(dir) {
-            selectedIndex += dir;
-            if (selectedIndex < 0) selectedIndex = games.length - 1;
-            if (selectedIndex >= games.length) selectedIndex = 0;
-            playBeep(660, 0.07);
+            selectedIndex = (selectedIndex + dir + games.length) % games.length;
             renderList();
         }
 
-        function launchSelected() {
-            const game = games[selectedIndex];
-            playBeep(523, 0.08);
-            setTimeout(() => playBeep(784, 0.16), 90);
+        let nes = null;
+        let animId = null;
+        const canvas = document.getElementById('nes-canvas');
+        const ctx = canvas.getContext('2d');
+        const imageData = ctx.createImageData(256, 240);
+        const buf32 = new Uint32Array(imageData.data.buffer);
 
-            setTimeout(() => {
-                document.getElementById('dendy-menu').style.display = 'none';
-                document.getElementById('game-screen').style.display = 'block';
+        let audioCtx = null;
+        let audioSamplesL = [];
+        let audioSamplesR = [];
 
-                window.EJS_player = '#game';
-                window.EJS_core = 'nes';
-                window.EJS_gameUrl = encodeURI(game.rom);
-                window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
-                window.EJS_startOnLoaded = true;
-                window.EJS_color = '#c82800';
-                window.EJS_Buttons = {
-                    playPause: false,
-                    restart: true,
-                    mute: true,
-                    settings: false,
-                    fullscreen: false,
-                    saveState: true,
-                    loadState: true,
-                    screenRecord: false,
-                    gamepad: true,
-                    cheat: false,
-                    volume: true
-                };
-
-                const script = document.createElement('script');
-                script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
-                document.body.appendChild(script);
-            }, 240);
+        function initAudio() {
+            if (audioCtx) return;
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext({ sampleRate: 44100 });
+            const scriptNode = audioCtx.createScriptProcessor(2048, 0, 2);
+            scriptNode.onaudioprocess = (e) => {
+                const outL = e.outputBuffer.getChannelData(0);
+                const outR = e.outputBuffer.getChannelData(1);
+                for (let i = 0; i < outL.length; i++) {
+                    outL[i] = audioSamplesL.length ? audioSamplesL.shift() : 0;
+                    outR[i] = audioSamplesR.length ? audioSamplesR.shift() : 0;
+                }
+            };
+            scriptNode.connect(audioCtx.destination);
         }
+
+        async function launchSelected() {
+            const game = games[selectedIndex];
+            document.getElementById('dendy-menu').style.display = 'none';
+            document.getElementById('game-screen').style.display = 'flex';
+            const status = document.getElementById('status-text');
+            status.innerText = "YUKLANMOQDA: " + game.name;
+
+            initAudio();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+            try {
+                const romUrl = new URL(game.rom, window.location.href).href;
+                const resp = await fetch(romUrl);
+                if (!resp.ok) {
+                    status.innerText = "FAYL TOPILMADI (" + resp.status + "): " + game.rom;
+                    return;
+                }
+                const arrayBuffer = await resp.arrayBuffer();
+                const bytes = new Uint8Array(arrayBuffer);
+                let romBinary = "";
+                for (let i = 0; i < bytes.length; i++) {
+                    romBinary += String.fromCharCode(bytes[i]);
+                }
+
+                nes = new jsnes.NES({
+                    onFrame: (frameBuffer) => {
+                        for (let i = 0; i < 256 * 240; i++) {
+                            buf32[i] = 0xFF000000 | frameBuffer[i];
+                        }
+                        ctx.putImageData(imageData, 0, 0);
+                    },
+                    onAudioSample: (l, r) => {
+                        if (audioSamplesL.length < 8192) {
+                            audioSamplesL.push(l);
+                            audioSamplesR.push(r);
+                        }
+                    }
+                });
+
+                nes.loadROM(romBinary);
+                status.innerText = game.name;
+
+                function frameLoop() {
+                    nes.frame();
+                    animId = requestAnimationFrame(frameLoop);
+                }
+                animId = requestAnimationFrame(frameLoop);
+
+            } catch (err) {
+                status.innerText = "XATO: " + err.message;
+            }
+        }
+
+        document.querySelectorAll('[data-btn]').forEach(btn => {
+            const code = parseInt(btn.getAttribute('data-btn'));
+            const press = (e) => {
+                e.preventDefault();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+                if (nes) nes.buttonDown(1, code);
+            };
+            const release = (e) => {
+                e.preventDefault();
+                if (nes) nes.buttonUp(1, code);
+            };
+            btn.addEventListener('touchstart', press, { passive: false });
+            btn.addEventListener('touchend', release, { passive: false });
+            btn.addEventListener('mousedown', press);
+            btn.addEventListener('mouseup', release);
+        });
 
         function resetConsole() {
-            playBeep(320, 0.12);
-            setTimeout(() => {
-                window.location.href = window.location.pathname;
-            }, 150);
+            if (animId) cancelAnimationFrame(animId);
+            window.location.href = window.location.pathname;
         }
-
-        document.addEventListener('keydown', (e) => {
-            if (document.getElementById('dendy-menu').style.display !== 'none') {
-                if (e.key === 'ArrowUp') moveSelection(-1);
-                if (e.key === 'ArrowDown') moveSelection(1);
-                if (e.key === 'Enter') launchSelected();
-            }
-        });
 
         renderList();
 
-        // Bot ichidagi alohida o'yin tugmasidan kelganda o'yinni darhol ochish
         const urlParams = new URLSearchParams(window.location.search);
         const directGame = urlParams.get('game');
         if (directGame !== null && games[parseInt(directGame)]) {
