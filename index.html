@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>9999 IN 1 - DENDY 2P SYNC</title>
+    <title>9999 IN 1 - DENDY PRO</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js"></script>
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
@@ -109,6 +109,7 @@
         .game-row {
             display: flex;
             align-items: center;
+            justify-content: space-between;
             font-size: 12px;
             line-height: 1.45;
             color: #ffffff;
@@ -117,6 +118,20 @@
             text-shadow: 2px 2px 0px #000, -1px -1px 0px #000, 1px -1px 0px #000, -1px 1px 0px #000;
         }
         .game-row.selected { color: #fff200; }
+        .game-left {
+            display: flex;
+            align-items: center;
+        }
+        .user-badge {
+            font-size: 7px;
+            background: rgba(0, 0, 0, 0.65);
+            color: #75ff75;
+            padding: 2px 5px;
+            border-radius: 4px;
+            border: 1px solid #75ff75;
+            margin-left: 6px;
+            flex-shrink: 0;
+        }
         .pointer {
             width: 24px;
             flex-shrink: 0;
@@ -135,18 +150,18 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 6px;
-            padding: 10px 10px 14px 10px;
+            gap: 5px;
+            padding: 10px 8px 14px 8px;
             background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.85) 45%);
         }
-        .nav-group { display: flex; gap: 6px; }
+        .nav-group { display: flex; gap: 5px; }
         .dendy-btn {
             background: rgba(0, 0, 0, 0.78);
             color: #ffffff;
             border: 2px solid #ffffff;
             font-family: 'Press Start 2P', monospace;
             font-size: 10px;
-            padding: 9px 10px;
+            padding: 9px 9px;
             box-shadow: 3px 3px 0px #000000;
             cursor: pointer;
         }
@@ -175,7 +190,6 @@
             background: #000;
             overflow: hidden;
         }
-
         .top-hud {
             position: absolute;
             top: 6px;
@@ -249,14 +263,14 @@
             border-radius: 8px;
             width: 92%;
             max-width: 360px;
-            max-height: 75vh;
+            max-height: 78vh;
             overflow-y: auto;
             touch-action: pan-y;
         }
         .modal-title {
             color: #fff200;
             font-size: 9px;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -277,16 +291,28 @@
             margin-top: 8px;
         }
         .retro-input {
-            flex: 1;
+            width: 100%;
             background: #000;
             color: #fff200;
             border: 1.5px solid #fff;
             font-family: 'Press Start 2P', monospace;
             font-size: 9px;
-            padding: 7px;
-            text-transform: uppercase;
+            padding: 8px;
             user-select: text;
             touch-action: auto;
+            margin-bottom: 8px;
+        }
+        .file-pick-label {
+            display: block;
+            background: #1b43b8;
+            border: 2px dashed #75d5ff;
+            color: #fff;
+            padding: 12px;
+            text-align: center;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            line-height: 1.5;
         }
 
         /* Tahrirlash oynasi */
@@ -315,7 +341,6 @@
             gap: 8px;
         }
 
-        /* To'liq ekran o'yin maydoni (1-o'yinchi Canvas va 2-o'yinchi Video) */
         .screen-wrapper {
             width: 100%;
             height: 100%;
@@ -332,9 +357,7 @@
             image-rendering: pixelated;
             background: #000;
         }
-        video#remote-video {
-            display: none;
-        }
+        video#remote-video { display: none; }
 
         /* Suriladigan tugma bloklari */
         .control-cluster {
@@ -370,7 +393,6 @@
             padding: 4px 7px;
         }
 
-        /* 8 TOMONLAMA D-PAD */
         .dpad {
             display: grid;
             grid-template-columns: 44px 44px 44px;
@@ -400,7 +422,6 @@
             color: #000;
         }
 
-        /* ANALOG JOYSTIK */
         #analog-stick-zone {
             display: none;
             width: 138px;
@@ -422,7 +443,6 @@
             pointer-events: none;
         }
 
-        /* SELECT / START */
         .mid-btns { display: flex; gap: 8px; }
         .sys-btn {
             background: rgba(255, 255, 255, 0.18);
@@ -438,7 +458,6 @@
             border-color: #fff200;
         }
 
-        /* B / A */
         .ab-btns { display: flex; gap: 12px; }
         .ab-btn {
             width: 56px;
@@ -460,9 +479,6 @@
     </style>
 </head>
 <body>
-
-    <!-- Yashirin .nes fayl yuklash inputi -->
-    <input type="file" id="rom-file-input" accept=".nes" style="display:none" onchange="handleLocalRomUpload(event)">
 
     <!-- 1. ASOSIY DENDY MENYUSI -->
     <div id="dendy-menu">
@@ -524,17 +540,40 @@
 
         <div class="games-container" id="game-list"></div>
 
-        <!-- Menyudan ham 2-Player ulanish oynasi -->
+        <!-- YANGI O'YIN QO'SHISH OYNASI -->
+        <div class="modal-box" id="upload-game-modal">
+            <div class="modal-title">
+                <span>➕ YANGI O'YIN QO'SHISH</span>
+                <button class="hud-btn reset" onclick="document.getElementById('upload-game-modal').style.display='none'">X</button>
+            </div>
+            <div style="line-height:1.5; color:#ddd; margin-bottom:10px;">
+                Yuklagan <b>.nes</b> o'yiningiz tizimga saqlanadi va <b>barcha foydalanuvchilarga</b> ko'rinadi!
+            </div>
+            <label class="file-pick-label" for="shared-rom-input" id="file-label-text">
+                📁 .NES FAYLNI TANLASH UCHUN BOSING
+            </label>
+            <input type="file" id="shared-rom-input" accept=".nes" style="display:none" onchange="onRomFileSelected(event)">
+
+            <div style="color:#aaa; font-size:7px; margin-bottom:4px;">O'yin nomi (menyuda ko'rinadigan):</div>
+            <input type="text" id="new-game-title" class="retro-input" maxlength="20" placeholder="MASALAN: SUPER MARIO">
+
+            <button class="dendy-btn start" style="width:100%;" id="upload-submit-btn" onclick="uploadGameToServer()">
+                🚀 TIZIMGA SAQLASH VA OCHISH
+            </button>
+            <div id="upload-status" style="color:#75ff75; margin-top:8px; font-size:7px; line-height:1.4;"></div>
+        </div>
+
+        <!-- Menyudan 2-Player ulanish oynasi -->
         <div class="modal-box" id="menu-join-modal">
             <div class="modal-title">
                 <span>🌐 DO'ST O'YINIGA ULANISH</span>
                 <button class="hud-btn reset" onclick="document.getElementById('menu-join-modal').style.display='none'">X</button>
             </div>
             <div style="line-height:1.5; color:#ddd; margin-bottom:8px;">
-                1-o'yinchi o'yinni boshlab sizga <b>DENDY-XXXX</b> kodini beradi. Kodni shu yerga kiriting:
+                1-o'yinchi bergan <b>DENDY-XXXX</b> kodini kiriting:
             </div>
             <div class="cheat-input-row">
-                <input type="text" id="menu-peer-input" class="retro-input" placeholder="DENDY-XXXX">
+                <input type="text" id="menu-peer-input" class="retro-input" style="margin-bottom:0;" placeholder="DENDY-XXXX">
                 <button class="hud-btn active-edit" onclick="joinFromMenuAsP2()">KIRISH</button>
             </div>
             <div id="menu-p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
@@ -545,15 +584,14 @@
                 <button class="dendy-btn" onclick="moveSelection(-1)">▲</button>
                 <button class="dendy-btn" onclick="moveSelection(1)">▼</button>
             </div>
-            <button class="dendy-btn join-p2-menu" onclick="openMenuJoinModal()">🌐 2P KIRISH</button>
-            <button class="dendy-btn add-rom" onclick="document.getElementById('rom-file-input').click()">+ .NES</button>
+            <button class="dendy-btn join-p2-menu" onclick="openMenuJoinModal()">🌐 2P</button>
+            <button class="dendy-btn add-rom" onclick="openUploadModal()">+ O'YIN</button>
             <button class="dendy-btn start" onclick="launchSelected()">START</button>
         </div>
     </div>
 
     <!-- 2. TO'LIQ EKRAN O'YIN VA BOSHQARUV -->
     <div id="game-screen">
-        <!-- Yuqori HUD -->
         <div class="top-hud">
             <span id="status-text">YUKLANMOQDA...</span>
             <div class="hud-actions">
@@ -575,29 +613,29 @@
             <div id="preset-cheats-list"></div>
             <div style="margin-top:8px; color:#aaa; font-size:7px;">Game Genie kodi (6 yoki 8 harf):</div>
             <div class="cheat-input-row">
-                <input type="text" id="gg-code-input" class="retro-input" maxlength="8" placeholder="MASALAN: SXIOPO">
+                <input type="text" id="gg-code-input" class="retro-input" style="margin-bottom:0;" maxlength="8" placeholder="SXIOPO">
                 <button class="hud-btn active-edit" onclick="applyCustomGameGenie()">QO'SHISH</button>
             </div>
             <div id="cheat-msg" style="color:#00ff66; margin-top:6px; font-size:7px;"></div>
         </div>
 
-        <!-- 2-PLAYER ONLINE P2P OYNASI (O'YIN ICHIDA) -->
+        <!-- 2-PLAYER ONLINE P2P OYNASI -->
         <div class="modal-box" id="p2-modal">
             <div class="modal-title">
                 <span>🌐 2-PLAYER (1 EKRAN / 2 PULT)</span>
                 <button class="hud-btn reset" onclick="toggleModal('p2-modal')">X</button>
             </div>
             <div style="line-height:1.5; color:#ddd; margin-bottom:8px;">
-                1. Sizning xona kodingizni do'stingizga yuboring.<br>
-                2. Do'stingiz ulangach, uning ekranida ham <b>sizning o'yiningiz</b> jonli ko'rinadi.<br>
-                3. Contra menyusida <b>SELECT</b> bilan <b>2 PLAYERS</b> ni tanlab <b>START</b> bosing!
+                1. Xona kodini do'stingizga yuboring.<br>
+                2. Do'stingiz ulangach, uning ekranida ham <b>sizning o'yiningiz</b> ko'rinadi.<br>
+                3. Menyuda <b>SELECT</b> bilan <b>2 PLAYERS</b> ni tanlang!
             </div>
             <div style="background:#1e1e24; padding:8px; border-radius:5px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
                 <span>Kod: <b id="my-peer-id" style="color:#fff200;">TAYYORLANMOQDA...</b></span>
                 <button class="hud-btn active-edit" onclick="copyRoomCode()">NUSXA</button>
             </div>
             <div class="cheat-input-row">
-                <input type="text" id="join-peer-input" class="retro-input" placeholder="DO'ST KODI">
+                <input type="text" id="join-peer-input" class="retro-input" style="margin-bottom:0;" placeholder="DO'ST KODI">
                 <button class="hud-btn active-edit" onclick="connectAsPlayer2(document.getElementById('join-peer-input').value, 'p2-status')">ULANISH</button>
             </div>
             <div id="p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
@@ -612,10 +650,10 @@
             </div>
         </div>
 
-        <!-- O'yin ekrani (Host uchun Canvas, Guest P2 uchun jonli Video) -->
         <div class="screen-wrapper">
             <canvas id="nes-canvas" width="256" height="240"></canvas>
             <video id="remote-video" autoplay playsinline></video>
+            <div id="fceux-player" style="display:none; width:100%; height:100%;"></div>
         </div>
 
         <!-- 1-BLOK: 8-TOMONLAMA D-PAD VA ANALOG JOYSTIK -->
@@ -624,21 +662,17 @@
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', 0.1)">+</button>
             </div>
-
             <div class="dpad" id="dpad-grid">
                 <button class="pad-btn diag" data-btns="4,6">↖</button>
                 <button class="pad-btn" data-btns="4">▲</button>
                 <button class="pad-btn diag" data-btns="4,7">↗</button>
-
                 <button class="pad-btn" data-btns="6">◄</button>
                 <div style="background:rgba(255,255,255,0.08);border-radius:50%;"></div>
                 <button class="pad-btn" data-btns="7">►</button>
-
                 <button class="pad-btn diag" data-btns="5,6">↙</button>
                 <button class="pad-btn" data-btns="5">▼</button>
                 <button class="pad-btn diag" data-btns="5,7">↘</button>
             </div>
-
             <div id="analog-stick-zone">
                 <div id="analog-knob"></div>
             </div>
@@ -674,27 +708,39 @@
         tg.expand();
         if (tg.setHeaderColor) tg.setHeaderColor('#881400');
 
-        const games = [
-            { num: "01", name: "CONTRA", rom: "Contra (USA).nes" },
-            { num: "02", name: "BATTLE TANK", rom: "Battle Tank (U).nes" },
-            { num: "03", name: "DUCK TALES", rom: "DuckTales (USA).nes" },
-            { num: "04", name: "JACKAL", rom: "Jackal (USA).nes" },
-            { num: "05", name: "TETRIS", rom: "Tetris (USA) (Tengen) (Unl).nes" },
-            { num: "06", name: "CONTRA FORCE", rom: "Contra Force (USA).nes" },
-            { num: "07", name: "NINJA TURTLES", rom: "Teenage Mutant Ninja Turtles (USA).nes" },
-            { num: "08", name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes" },
-            { num: "09", name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" }
+        // MUHIM: Render.com dagi bot serveringiz manzilini shu yerga yozing!
+        const API_SERVER_URL = "https://SIZNING-RENDER-MANZILINGIZ.onrender.com";
+
+        const baseGames = [
+            { name: "CONTRA", rom: "Contra (USA).nes" },
+            { name: "BATTLE TANK", rom: "Battle Tank (U).nes" },
+            { name: "DUCK TALES", rom: "DuckTales (USA).nes" },
+            { name: "JACKAL", rom: "Jackal (USA).nes" },
+            { name: "TETRIS", rom: "Tetris (USA) (Tengen) (Unl).nes" },
+            { name: "CONTRA FORCE", rom: "Contra Force (USA).nes" },
+            { name: "NINJA TURTLES", rom: "Teenage Mutant Ninja Turtles (USA).nes" },
+            { name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes" },
+            { name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" }
         ];
 
+        let games = [...baseGames];
         let selectedIndex = 0;
         const listContainer = document.getElementById('game-list');
 
         function renderList() {
             listContainer.innerHTML = '';
             games.forEach((g, idx) => {
+                const numStr = String(idx + 1).padStart(2, '0');
                 const row = document.createElement('div');
                 row.className = 'game-row' + (idx === selectedIndex ? ' selected' : '');
-                row.innerHTML = `<span class="pointer">${idx === selectedIndex ? '►' : ''}</span><span>${g.num}. ${g.name}</span>`;
+                const badgeHtml = g.uploader ? `<span class="user-badge">+${g.uploader}</span>` : '';
+                row.innerHTML = `
+                    <div class="game-left">
+                        <span class="pointer">${idx === selectedIndex ? '►' : ''}</span>
+                        <span>${numStr}. ${g.name}</span>
+                    </div>
+                    ${badgeHtml}
+                `;
                 row.onclick = () => {
                     if (selectedIndex === idx) launchSelected();
                     else { selectedIndex = idx; renderList(); }
@@ -708,27 +754,100 @@
             renderList();
         }
 
-        /* ================= 1. YANGI .NES FAYL YUKLASH ================= */
-        function handleLocalRomUpload(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const bytes = new Uint8Array(e.target.result);
-                let romBinary = "";
-                for (let i = 0; i < bytes.length; i++) {
-                    romBinary += String.fromCharCode(bytes[i]);
+        /* ================= SERVERDAN UMUMIY O'YINLARNI YUKLASH ================= */
+        async function fetchCommunityGames() {
+            if (!API_SERVER_URL || API_SERVER_URL.includes("SIZNING-RENDER")) return;
+            try {
+                const resp = await fetch(`${API_SERVER_URL.replace(/\/$/, '')}/api/games`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                if (data && Array.isArray(data.games)) {
+                    games = [...baseGames, ...data.games];
+                    renderList();
                 }
-                const cleanName = file.name.replace(/\.nes$/i, '').toUpperCase().slice(0, 18);
-                games.unshift({ num: "00", name: cleanName, customBinary: romBinary });
-                selectedIndex = 0;
-                renderList();
-                launchSelected();
-            };
-            reader.readAsArrayBuffer(file);
+            } catch (e) {
+                console.log("Community o'yinlarni yuklashda xato:", e);
+            }
         }
 
-        /* ================= 2. VERTIKAL / GORIZONTAL ALOHIDA JOYLASHUV ================= */
+        /* ================= YANGI O'YINNI TIZIMGA SAQLASH ================= */
+        let selectedUploadFile = null;
+
+        function openUploadModal() {
+            document.getElementById('upload-game-modal').style.display = 'block';
+            document.getElementById('upload-status').innerText = '';
+        }
+
+        function onRomFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            selectedUploadFile = file;
+            document.getElementById('file-label-text').innerText = "✔ TANLANDI: " + file.name;
+            const titleInput = document.getElementById('new-game-title');
+            if (!titleInput.value) {
+                titleInput.value = file.name.replace(/\.nes$/i, '').toUpperCase().slice(0, 20);
+            }
+        }
+
+        async function uploadGameToServer() {
+            const statusEl = document.getElementById('upload-status');
+            const titleVal = document.getElementById('new-game-title').value.trim().toUpperCase();
+
+            if (!selectedUploadFile) {
+                statusEl.style.color = '#ff4444';
+                statusEl.innerText = "Avval .nes faylni tanlang!";
+                return;
+            }
+            if (!API_SERVER_URL || API_SERVER_URL.includes("SIZNING-RENDER")) {
+                statusEl.style.color = '#ff4444';
+                statusEl.innerText = "index.html da API_SERVER_URL ga Render havolasini yozing!";
+                return;
+            }
+
+            const btn = document.getElementById('upload-submit-btn');
+            btn.disabled = true;
+            statusEl.style.color = '#fff200';
+            statusEl.innerText = "TIZIMGA YUKLANMOQDA...";
+
+            try {
+                const uploaderName = tg.initDataUnsafe?.user?.first_name || "O'yinchi";
+                const formData = new FormData();
+                formData.append("rom", selectedUploadFile);
+                formData.append("title", titleVal || selectedUploadFile.name.replace(/\.nes$/i, ''));
+                formData.append("uploader", uploaderName);
+
+                const resp = await fetch(`${API_SERVER_URL.replace(/\/$/, '')}/api/upload`, {
+                    method: "POST",
+                    body: formData
+                });
+                const res = await resp.json();
+
+                if (!res.ok) {
+                    statusEl.style.color = '#ff4444';
+                    statusEl.innerText = "XATO: " + (res.error || "Yuklab bo'lmadi");
+                    btn.disabled = false;
+                    return;
+                }
+
+                statusEl.style.color = '#75ff75';
+                statusEl.innerText = "✔ SAQLANDI! Endi hammaga ko'rinadi.";
+                games.push(res.game);
+                selectedIndex = games.length - 1;
+                renderList();
+
+                setTimeout(() => {
+                    document.getElementById('upload-game-modal').style.display = 'none';
+                    btn.disabled = false;
+                    launchSelected();
+                }, 700);
+            } catch (err) {
+                statusEl.style.color = '#ff4444';
+                statusEl.innerText = "SERVER XATOSI: " + err.message;
+                btn.disabled = false;
+            }
+        }
+
+        /* ================= VERTIKAL / GORIZONTAL ALOHIDA JOYLASHUV ================= */
         let isEditMode = false;
         const clusterIds = ['cluster-dpad', 'cluster-mid', 'cluster-ab'];
         const clusterScales = { 'cluster-dpad': 1, 'cluster-mid': 1, 'cluster-ab': 1 };
@@ -741,7 +860,6 @@
             clusterScales['cluster-dpad'] = 1;
             clusterScales['cluster-mid'] = 1;
             clusterScales['cluster-ab'] = 1;
-
             const dpad = document.getElementById('cluster-dpad');
             const mid = document.getElementById('cluster-mid');
             const ab = document.getElementById('cluster-ab');
@@ -851,7 +969,6 @@
         clusterIds.forEach(id => {
             const el = document.getElementById(id);
             let startX = 0, startY = 0, origLeft = 0, origTop = 0, dragging = false;
-
             const onStart = (e) => {
                 if (!isEditMode || e.target.classList.contains('scale-btn')) return;
                 e.preventDefault();
@@ -862,7 +979,6 @@
                 origTop = parseFloat(el.style.top) || 0;
                 dragging = true;
             };
-
             const onMove = (e) => {
                 if (!dragging || !isEditMode) return;
                 e.preventDefault();
@@ -870,7 +986,6 @@
                 el.style.left = Math.max(0, Math.min(window.innerWidth - 50, origLeft + (touch.clientX - startX))) + 'px';
                 el.style.top = Math.max(32, Math.min(window.innerHeight - 50, origTop + (touch.clientY - startY))) + 'px';
             };
-
             const onEnd = () => { dragging = false; };
             el.addEventListener('touchstart', onStart, { passive: false });
             window.addEventListener('touchmove', onMove, { passive: false });
@@ -880,12 +995,23 @@
             window.addEventListener('mouseup', onEnd);
         });
 
-        /* ================= 3. PLAYERS 2 (1 JONLI EKRAN + 2 MUSTAQIL PULT) ================= */
+        /* ================= 2-PLAYER (1 JONLI EKRAN + 2 PULT) ================= */
         let peer = null;
         let dataConn = null;
         let mediaCall = null;
-        let isGuestPlayer2 = false; // True bo'lsa: bu qurilma 2-o'yinchi (P2)
+        let isGuestPlayer2 = false;
         let myRoomCode = "";
+
+        const EJS_KEY_MAP = {
+            0: 8,  // A
+            1: 0,  // B
+            2: 2,  // SELECT
+            3: 3,  // START
+            4: 4,  // UP
+            5: 5,  // DOWN
+            6: 6,  // LEFT
+            7: 7   // RIGHT
+        };
 
         function initPeerNetwork(onReadyCallback) {
             if (peer && !peer.destroyed) {
@@ -902,40 +1028,40 @@
                 if (onReadyCallback) onReadyCallback(id);
             });
 
-            // 1-O'YINCHI (HOST): 2-o'yinchi ulanganda uning tugmalarini qabul qilish va jonli ekran yuborish
             peer.on('connection', (conn) => {
                 dataConn = conn;
                 document.getElementById('p2-status').innerText = "✔ 2-O'YINCHI ULANDI! Ekran yuborilmoqda...";
                 document.getElementById('online-p2-btn').classList.add('p2-active');
 
                 conn.on('data', (data) => {
-                    if (!nes) return;
-                    // 2-o'yinchining tugmalari har doim Player 2 (2-pult) ga tushadi!
-                    if (data.type === 'down') nes.buttonDown(2, data.code);
-                    if (data.type === 'up') nes.buttonUp(2, data.code);
+                    if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+                        window.EJS_emulator.gameManager.simulateInput(1, EJS_KEY_MAP[data.code], data.type === 'down' ? 1 : 0);
+                    } else if (nes) {
+                        if (data.type === 'down') nes.buttonDown(2, data.code);
+                        if (data.type === 'up') nes.buttonUp(2, data.code);
+                    }
                 });
 
-                // 1-telefon ekranidagi o'yinni 60 FPS jonli video oqim qilib 2-telefonga uzatish
                 setTimeout(() => {
                     try {
-                        const canvasEl = document.getElementById('nes-canvas');
-                        const stream = canvasEl.captureStream(60);
+                        const activeCanvas = document.querySelector('#fceux-player canvas') || document.getElementById('nes-canvas');
+                        const stream = activeCanvas.captureStream(60);
                         mediaCall = peer.call(conn.peer, stream);
-                        document.getElementById('p2-status').innerText = "✔ TAYYOR! Ikkala ekranda 1 ta o'yin. Contra menyusida 2 PLAYERS ni tanlang!";
+                        document.getElementById('p2-status').innerText = "✔ TAYYOR! Ikkala ekranda 1 ta o'yin.";
                     } catch (err) {
-                        document.getElementById('p2-status').innerText = "Video oqim xatosi: " + err.message;
+                        document.getElementById('p2-status').innerText = "Video xatosi: " + err.message;
                     }
                 }, 400);
             });
 
-            // 2-O'YINCHI (GUEST): 1-o'yinchidan kelayotgan jonli o'yin ekranini qabul qilib ko'rsatish
             peer.on('call', (call) => {
                 mediaCall = call;
-                call.answer(); // Javob berish
+                call.answer();
                 call.on('stream', (remoteStream) => {
                     const videoEl = document.getElementById('remote-video');
                     const canvasEl = document.getElementById('nes-canvas');
                     canvasEl.style.display = 'none';
+                    document.getElementById('fceux-player').style.display = 'none';
                     videoEl.style.display = 'block';
                     videoEl.srcObject = remoteStream;
                     videoEl.play().catch(() => {});
@@ -965,8 +1091,6 @@
                 conn.on('open', () => {
                     dataConn = conn;
                     isGuestPlayer2 = true;
-
-                    // O'yin ekraniga o'tish va 2-o'yinchi rejimini yoqish
                     document.getElementById('dendy-menu').style.display = 'none';
                     document.getElementById('menu-join-modal').style.display = 'none';
                     document.getElementById('p2-modal').style.display = 'none';
@@ -978,9 +1102,6 @@
                     badge.classList.add('p2-active');
                     document.getElementById('status-text').innerText = "EKRAN KUTILMOQDA...";
                 });
-                conn.on('error', (err) => {
-                    statusEl.innerText = "ULANISH XATOSI: Kodni tekshiring.";
-                });
             });
         }
 
@@ -990,12 +1111,11 @@
             document.getElementById('p2-status').innerText = "✔ Kod nusxalandi: " + myRoomCode;
         }
 
-        // Tugma bosilganda: Guest bo'lsa P2 ga yuboradi, Host bo'lsa o'zida P1 ni boshqaradi
         function sendButtonDown(code) {
             if (isGuestPlayer2) {
-                if (dataConn && dataConn.open) {
-                    dataConn.send({ type: 'down', code: code });
-                }
+                if (dataConn && dataConn.open) dataConn.send({ type: 'down', code: code });
+            } else if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+                window.EJS_emulator.gameManager.simulateInput(0, EJS_KEY_MAP[code], 1);
             } else if (nes) {
                 nes.buttonDown(1, code);
             }
@@ -1003,15 +1123,15 @@
 
         function sendButtonUp(code) {
             if (isGuestPlayer2) {
-                if (dataConn && dataConn.open) {
-                    dataConn.send({ type: 'up', code: code });
-                }
+                if (dataConn && dataConn.open) dataConn.send({ type: 'up', code: code });
+            } else if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+                window.EJS_emulator.gameManager.simulateInput(0, EJS_KEY_MAP[code], 0);
             } else if (nes) {
                 nes.buttonUp(1, code);
             }
         }
 
-        /* ================= 4. CHITLAR (RAM PATCH + GAME GENIE) ================= */
+        /* ================= CHITLAR ================= */
         const activeMemoryLocks = [];
         const presetCheats = [
             { name: "CONTRA: 30 ta jon (P1)", addr: 0x0032, val: 0x1E },
@@ -1043,11 +1163,8 @@
         function togglePresetCheat(idx) {
             const ch = presetCheats[idx];
             const existingIdx = activeMemoryLocks.findIndex(m => m.addr === ch.addr);
-            if (existingIdx >= 0) {
-                activeMemoryLocks.splice(existingIdx, 1);
-            } else {
-                activeMemoryLocks.push({ addr: ch.addr, val: ch.val });
-            }
+            if (existingIdx >= 0) activeMemoryLocks.splice(existingIdx, 1);
+            else activeMemoryLocks.push({ addr: ch.addr, val: ch.val });
             renderCheatsUI();
         }
 
@@ -1066,13 +1183,9 @@
                 ((n[5] & 7) << 8) | ((n[4] & 8) << 8) |
                 ((n[2] & 7) << 4) | ((n[1] & 8) << 4) |
                 (n[4] & 7) | (n[3] & 8);
-
-            let value;
-            if (code.length === 6) {
-                value = ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[5] & 8);
-            } else {
-                value = ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[7] & 8);
-            }
+            const value = code.length === 6
+                ? ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[5] & 8)
+                : ((n[1] & 7) << 4) | ((n[0] & 8) << 4) | (n[0] & 7) | (n[7] & 8);
             return { address, value };
         }
 
@@ -1082,15 +1195,13 @@
             const decoded = decodeGameGenie(input.value);
             if (!decoded || !nes || !nes.rom || !nes.rom.rom) {
                 msg.style.color = '#ff4444';
-                msg.innerText = "Noto'g'ri kod yoki o'yin yuklanmagan!";
+                msg.innerText = "Noto'g'ri kod yoki oddiy ROM yuklanmagan!";
                 return;
             }
             const offset = (decoded.address - 0x8000) % (nes.rom.rom.length * 0x4000);
             const bank = Math.floor(offset / 0x4000);
             const bankOffset = offset % 0x4000;
-            if (nes.rom.rom[bank]) {
-                nes.rom.rom[bank][bankOffset] = decoded.value;
-            }
+            if (nes.rom.rom[bank]) nes.rom.rom[bank][bankOffset] = decoded.value;
             msg.style.color = '#00ff66';
             msg.innerText = `✔ Game Genie kodi (${input.value.toUpperCase()}) qo'llandi!`;
             input.value = '';
@@ -1132,7 +1243,7 @@
             applyStickModeUI();
         }
 
-        /* ================= JSNES EMULYATOR (1-O'YINCHI HOST) ================= */
+        /* ================= GIBRID EMULYATOR (JSNES + FCEUX MULTI-MAPPER) ================= */
         let nes = null;
         let animId = null;
         const canvas = document.getElementById('nes-canvas');
@@ -1160,36 +1271,79 @@
             scriptNode.connect(audioCtx.destination);
         }
 
+        function getNesMapperNumber(bytes) {
+            if (bytes.length < 16) return 0;
+            const flags6 = bytes[6];
+            const flags7 = bytes[7];
+            return ((flags7 & 0xF0) | (flags6 >> 4));
+        }
+
+        const JSNES_SUPPORTED_MAPPERS = new Set([0, 1, 2, 3, 4, 7, 11, 34, 66, 71, 94, 180]);
+
+        function launchWithFceuxCore(blobUrl, gameName) {
+            document.getElementById('nes-canvas').style.display = 'none';
+            document.getElementById('remote-video').style.display = 'none';
+            const fceuxDiv = document.getElementById('fceux-player');
+            fceuxDiv.style.display = 'block';
+            fceuxDiv.innerHTML = '<div id="ejs-game" style="width:100%;height:100%;"></div>';
+
+            document.getElementById('status-text').innerText = gameName + " (MULTI)";
+
+            window.EJS_player = '#ejs-game';
+            window.EJS_core = 'fceumm';
+            window.EJS_gameUrl = blobUrl;
+            window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
+            window.EJS_startOnLoaded = true;
+            window.EJS_VirtualGamepadSettings = { enabled: false };
+
+            const oldScript = document.getElementById('ejs-loader-script');
+            if (oldScript) oldScript.remove();
+
+            const script = document.createElement('script');
+            script.id = 'ejs-loader-script';
+            script.src = 'https://cdn.emulatorjs.org/stable/data/loader.js';
+            document.body.appendChild(script);
+        }
+
         async function launchSelected() {
             const game = games[selectedIndex];
             isGuestPlayer2 = false;
             document.getElementById('dendy-menu').style.display = 'none';
             document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('fceux-player').style.display = 'none';
             document.getElementById('nes-canvas').style.display = 'block';
             document.getElementById('remote-video').style.display = 'none';
             loadSavedLayout();
-            initPeerNetwork(); // O'yin ochilishi bilan P2 xona kodini tayyorlab qo'yish
+            initPeerNetwork();
 
             const status = document.getElementById('status-text');
             status.innerText = "YUKLANMOQDA...";
 
-            initAudio();
-            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-
             try {
-                let romBinary = game.customBinary || "";
-                if (!romBinary) {
-                    const romUrl = new URL(game.rom, window.location.href).href;
-                    const resp = await fetch(romUrl);
-                    if (!resp.ok) {
-                        status.innerText = "XATO (" + resp.status + "): " + game.rom;
-                        return;
-                    }
-                    const arrayBuffer = await resp.arrayBuffer();
-                    const bytes = new Uint8Array(arrayBuffer);
-                    for (let i = 0; i < bytes.length; i++) {
-                        romBinary += String.fromCharCode(bytes[i]);
-                    }
+                const romUrl = new URL(game.rom, window.location.href).href;
+                const resp = await fetch(romUrl);
+                if (!resp.ok) {
+                    status.innerText = "XATO (" + resp.status + "): " + game.rom;
+                    return;
+                }
+                const arrayBuffer = await resp.arrayBuffer();
+                const bytes = new Uint8Array(arrayBuffer);
+                const mapper = getNesMapperNumber(bytes);
+
+                // 150-in-1 / 350-in-1 kabi maxsus ko'p o'yinli kartrijlar uchun FCEUX yadrosi
+                if (!JSNES_SUPPORTED_MAPPERS.has(mapper)) {
+                    const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
+                    launchWithFceuxCore(blobUrl, game.name);
+                    return;
+                }
+
+                // Standart o'yinlar uchun JSNES
+                initAudio();
+                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+
+                let romBinary = "";
+                for (let i = 0; i < bytes.length; i++) {
+                    romBinary += String.fromCharCode(bytes[i]);
                 }
 
                 nes = new jsnes.NES({
@@ -1220,13 +1374,11 @@
                     animId = requestAnimationFrame(frameLoop);
                 }
                 animId = requestAnimationFrame(frameLoop);
-
             } catch (err) {
                 status.innerText = "XATO: " + err.message;
             }
         }
 
-        // 8-tomonlama tugmalar
         document.querySelectorAll('[data-btns]').forEach(btn => {
             const codes = btn.getAttribute('data-btns').split(',').map(Number);
             const press = (e) => {
@@ -1250,7 +1402,6 @@
             btn.addEventListener('mouseleave', release);
         });
 
-        // Analog joystik
         const stickZone = document.getElementById('analog-stick-zone');
         const stickKnob = document.getElementById('analog-knob');
         let stickTouchId = null;
@@ -1328,6 +1479,7 @@
         }
 
         renderList();
+        fetchCommunityGames();
 
         const urlParams = new URLSearchParams(window.location.search);
         const directGame = urlParams.get('game');
