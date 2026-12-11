@@ -3,10 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>9999 IN 1 - DENDY PRO</title>
+    <title>9999 IN 1 - DENDY 2P SYNC</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <script src="https://unpkg.com/jsnes@1.2.1/dist/jsnes.min.js"></script>
-    <!-- 2-Player Online P2P ulanish uchun PeerJS -->
     <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
     <style>
@@ -154,7 +153,12 @@
         .dendy-btn.add-rom {
             background: #1b43b8;
             border-color: #75d5ff;
-            font-size: 9px;
+            font-size: 8px;
+        }
+        .dendy-btn.join-p2-menu {
+            background: #007800;
+            border-color: #75ff75;
+            font-size: 8px;
         }
         .dendy-btn.start {
             background: #c82800;
@@ -192,7 +196,7 @@
             padding: 5px 6px;
             border-radius: 4px;
             text-shadow: 1px 1px 0 #000;
-            max-width: 95px;
+            max-width: 110px;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -229,7 +233,7 @@
             border-color: #75d5ff;
         }
 
-        /* Modal oynalar (Chitlar va 2-Player Online) */
+        /* Modal oynalar */
         .modal-box {
             display: none;
             position: absolute;
@@ -237,11 +241,11 @@
             left: 50%;
             transform: translateX(-50%);
             z-index: 70;
-            background: rgba(10, 10, 15, 0.95);
+            background: rgba(10, 10, 15, 0.96);
             border: 2px solid #fff200;
             color: #fff;
             font-size: 8px;
-            padding: 10px;
+            padding: 12px;
             border-radius: 8px;
             width: 92%;
             max-width: 360px;
@@ -279,7 +283,7 @@
             border: 1.5px solid #fff;
             font-family: 'Press Start 2P', monospace;
             font-size: 9px;
-            padding: 6px;
+            padding: 7px;
             text-transform: uppercase;
             user-select: text;
             touch-action: auto;
@@ -311,7 +315,7 @@
             gap: 8px;
         }
 
-        /* To'liq ekran o'yin maydoni */
+        /* To'liq ekran o'yin maydoni (1-o'yinchi Canvas va 2-o'yinchi Video) */
         .screen-wrapper {
             width: 100%;
             height: 100%;
@@ -319,13 +323,17 @@
             align-items: center;
             justify-content: center;
             background: #000;
+            position: relative;
         }
-        canvas#nes-canvas {
+        canvas#nes-canvas, video#remote-video {
             width: 100%;
             height: 100%;
             object-fit: contain;
             image-rendering: pixelated;
             background: #000;
+        }
+        video#remote-video {
+            display: none;
         }
 
         /* Suriladigan tugma bloklari */
@@ -516,12 +524,29 @@
 
         <div class="games-container" id="game-list"></div>
 
+        <!-- Menyudan ham 2-Player ulanish oynasi -->
+        <div class="modal-box" id="menu-join-modal">
+            <div class="modal-title">
+                <span>🌐 DO'ST O'YINIGA ULANISH</span>
+                <button class="hud-btn reset" onclick="document.getElementById('menu-join-modal').style.display='none'">X</button>
+            </div>
+            <div style="line-height:1.5; color:#ddd; margin-bottom:8px;">
+                1-o'yinchi o'yinni boshlab sizga <b>DENDY-XXXX</b> kodini beradi. Kodni shu yerga kiriting:
+            </div>
+            <div class="cheat-input-row">
+                <input type="text" id="menu-peer-input" class="retro-input" placeholder="DENDY-XXXX">
+                <button class="hud-btn active-edit" onclick="joinFromMenuAsP2()">KIRISH</button>
+            </div>
+            <div id="menu-p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
+        </div>
+
         <div class="bottom-bar">
             <div class="nav-group">
                 <button class="dendy-btn" onclick="moveSelection(-1)">▲</button>
                 <button class="dendy-btn" onclick="moveSelection(1)">▼</button>
             </div>
-            <button class="dendy-btn add-rom" onclick="document.getElementById('rom-file-input').click()">+ .NES FAYL</button>
+            <button class="dendy-btn join-p2-menu" onclick="openMenuJoinModal()">🌐 2P KIRISH</button>
+            <button class="dendy-btn add-rom" onclick="document.getElementById('rom-file-input').click()">+ .NES</button>
             <button class="dendy-btn start" onclick="launchSelected()">START</button>
         </div>
     </div>
@@ -532,7 +557,7 @@
         <div class="top-hud">
             <span id="status-text">YUKLANMOQDA...</span>
             <div class="hud-actions">
-                <button class="hud-btn" id="player-switch-btn" onclick="toggleLocalPlayer()">👤 P1</button>
+                <button class="hud-btn" id="player-badge">👤 P1</button>
                 <button class="hud-btn" id="online-p2-btn" onclick="toggleModal('p2-modal')">🌐 2P</button>
                 <button class="hud-btn" id="cheat-btn" onclick="toggleModal('cheat-modal')">⚡ CHIT</button>
                 <button class="hud-btn" id="stick-mode-btn" onclick="toggleStickMode()">🕹 STIK</button>
@@ -556,21 +581,24 @@
             <div id="cheat-msg" style="color:#00ff66; margin-top:6px; font-size:7px;"></div>
         </div>
 
-        <!-- 2-PLAYER ONLINE P2P OYNASI -->
+        <!-- 2-PLAYER ONLINE P2P OYNASI (O'YIN ICHIDA) -->
         <div class="modal-box" id="p2-modal">
             <div class="modal-title">
-                <span>🌐 2-PLAYER (IKKI TELEFON)</span>
+                <span>🌐 2-PLAYER (1 EKRAN / 2 PULT)</span>
                 <button class="hud-btn reset" onclick="toggleModal('p2-modal')">X</button>
             </div>
             <div style="line-height:1.5; color:#ddd; margin-bottom:8px;">
-                1-o'yinchi xona kodini do'stiga beradi. Do'sti kodni kiritib <b>2-Pult (P2)</b> bo'lib ulanadi:
+                1. Sizning xona kodingizni do'stingizga yuboring.<br>
+                2. Do'stingiz ulangach, uning ekranida ham <b>sizning o'yiningiz</b> jonli ko'rinadi.<br>
+                3. Contra menyusida <b>SELECT</b> bilan <b>2 PLAYERS</b> ni tanlab <b>START</b> bosing!
             </div>
-            <div style="background:#1e1e24; padding:7px; border-radius:5px; margin-bottom:8px;">
-                Sizning kodingiz: <span id="my-peer-id" style="color:#fff200;">TAYYORLANMOQDA...</span>
+            <div style="background:#1e1e24; padding:8px; border-radius:5px; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center;">
+                <span>Kod: <b id="my-peer-id" style="color:#fff200;">TAYYORLANMOQDA...</b></span>
+                <button class="hud-btn active-edit" onclick="copyRoomCode()">NUSXA</button>
             </div>
             <div class="cheat-input-row">
                 <input type="text" id="join-peer-input" class="retro-input" placeholder="DO'ST KODI">
-                <button class="hud-btn active-edit" onclick="connectAsPlayer2()">ULANISH (P2)</button>
+                <button class="hud-btn active-edit" onclick="connectAsPlayer2(document.getElementById('join-peer-input').value, 'p2-status')">ULANISH</button>
             </div>
             <div id="p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
         </div>
@@ -584,9 +612,10 @@
             </div>
         </div>
 
-        <!-- O'yin ekrani -->
+        <!-- O'yin ekrani (Host uchun Canvas, Guest P2 uchun jonli Video) -->
         <div class="screen-wrapper">
             <canvas id="nes-canvas" width="256" height="240"></canvas>
+            <video id="remote-video" autoplay playsinline></video>
         </div>
 
         <!-- 1-BLOK: 8-TOMONLAMA D-PAD VA ANALOG JOYSTIK -->
@@ -718,12 +747,10 @@
             const ab = document.getElementById('cluster-ab');
 
             if (orient === 'landscape') {
-                // Gorizontal (yotqizilgan) telefon uchun qulay joylashuv
                 dpad.style.cssText = 'left: 22px; bottom: 24px; transform: scale(1);';
                 mid.style.cssText = 'left: 50%; top: 44px; transform: translateX(-50%) scale(0.9);';
                 ab.style.cssText = 'right: 26px; bottom: 32px; transform: scale(1);';
             } else {
-                // Vertikal (tik) telefon uchun qulay joylashuv
                 dpad.style.cssText = 'left: 12px; bottom: 22px; transform: scale(1);';
                 mid.style.cssText = 'left: 50%; bottom: 14px; transform: translateX(-50%) scale(1);';
                 ab.style.cssText = 'right: 14px; bottom: 38px; transform: scale(1);';
@@ -757,7 +784,6 @@
             }
         }
 
-        // Telefon aylantirilganda avtomatik o'sha holat tugmalarini yuklash
         window.addEventListener('resize', () => {
             if (document.getElementById('game-screen').style.display === 'block') {
                 if (isEditMode) saveAndExitEdit();
@@ -854,75 +880,144 @@
             window.addEventListener('mouseup', onEnd);
         });
 
-        /* ================= 3. PLAYERS 2 (LOKAL P1/P2 VA ONLINE P2P) ================= */
-        let currentController = 1; // 1 = Player 1, 2 = Player 2
+        /* ================= 3. PLAYERS 2 (1 JONLI EKRAN + 2 MUSTAQIL PULT) ================= */
         let peer = null;
-        let peerConn = null;
-        let isRemotePlayer2 = false; // Agar do'stning o'yiniga P2 bo'lib ulangan bo'lsa
+        let dataConn = null;
+        let mediaCall = null;
+        let isGuestPlayer2 = false; // True bo'lsa: bu qurilma 2-o'yinchi (P2)
+        let myRoomCode = "";
 
-        function toggleLocalPlayer() {
-            currentController = currentController === 1 ? 2 : 1;
-            const btn = document.getElementById('player-switch-btn');
-            btn.innerText = currentController === 1 ? '👤 P1' : '👥 P2';
-            btn.classList.toggle('p2-active', currentController === 2);
-        }
+        function initPeerNetwork(onReadyCallback) {
+            if (peer && !peer.destroyed) {
+                if (onReadyCallback) onReadyCallback(myRoomCode);
+                return;
+            }
+            if (typeof Peer === 'undefined') return;
+            myRoomCode = 'DENDY-' + Math.floor(1000 + Math.random() * 9000);
+            peer = new Peer(myRoomCode);
 
-        function initPeerNetwork() {
-            if (peer || typeof Peer === 'undefined') return;
-            const shortCode = 'DENDY-' + Math.floor(1000 + Math.random() * 9000);
-            peer = new Peer(shortCode);
             peer.on('open', (id) => {
+                myRoomCode = id;
                 document.getElementById('my-peer-id').innerText = id;
+                if (onReadyCallback) onReadyCallback(id);
             });
-            // 1-o'yinchi (Host) sifatida 2-o'yinchi tugmalarini qabul qilish
+
+            // 1-O'YINCHI (HOST): 2-o'yinchi ulanganda uning tugmalarini qabul qilish va jonli ekran yuborish
             peer.on('connection', (conn) => {
-                peerConn = conn;
-                document.getElementById('p2-status').innerText = "✔ 2-O'YINCHI ULANDI! O'yinda 2 PLAYERS ni tanlang.";
+                dataConn = conn;
+                document.getElementById('p2-status').innerText = "✔ 2-O'YINCHI ULANDI! Ekran yuborilmoqda...";
+                document.getElementById('online-p2-btn').classList.add('p2-active');
+
                 conn.on('data', (data) => {
                     if (!nes) return;
+                    // 2-o'yinchining tugmalari har doim Player 2 (2-pult) ga tushadi!
                     if (data.type === 'down') nes.buttonDown(2, data.code);
                     if (data.type === 'up') nes.buttonUp(2, data.code);
+                });
+
+                // 1-telefon ekranidagi o'yinni 60 FPS jonli video oqim qilib 2-telefonga uzatish
+                setTimeout(() => {
+                    try {
+                        const canvasEl = document.getElementById('nes-canvas');
+                        const stream = canvasEl.captureStream(60);
+                        mediaCall = peer.call(conn.peer, stream);
+                        document.getElementById('p2-status').innerText = "✔ TAYYOR! Ikkala ekranda 1 ta o'yin. Contra menyusida 2 PLAYERS ni tanlang!";
+                    } catch (err) {
+                        document.getElementById('p2-status').innerText = "Video oqim xatosi: " + err.message;
+                    }
+                }, 400);
+            });
+
+            // 2-O'YINCHI (GUEST): 1-o'yinchidan kelayotgan jonli o'yin ekranini qabul qilib ko'rsatish
+            peer.on('call', (call) => {
+                mediaCall = call;
+                call.answer(); // Javob berish
+                call.on('stream', (remoteStream) => {
+                    const videoEl = document.getElementById('remote-video');
+                    const canvasEl = document.getElementById('nes-canvas');
+                    canvasEl.style.display = 'none';
+                    videoEl.style.display = 'block';
+                    videoEl.srcObject = remoteStream;
+                    videoEl.play().catch(() => {});
+                    document.getElementById('status-text').innerText = "2P JONLI EKRAN";
                 });
             });
         }
 
-        function connectAsPlayer2() {
-            const hostId = document.getElementById('join-peer-input').value.trim().toUpperCase();
-            if (!hostId || !peer) return;
-            document.getElementById('p2-status').innerText = "ULANMOQDA...";
-            const conn = peer.connect(hostId);
-            conn.on('open', () => {
-                peerConn = conn;
-                isRemotePlayer2 = true;
-                currentController = 2;
-                document.getElementById('player-switch-btn').innerText = '🌐 P2';
-                document.getElementById('player-switch-btn').classList.add('p2-active');
-                document.getElementById('p2-status').innerText = "✔ ULANDI! Endi tugmalaringiz 2-o'yinchi pulti sifatida ishlaydi.";
+        function openMenuJoinModal() {
+            document.getElementById('menu-join-modal').style.display = 'block';
+            initPeerNetwork();
+        }
+
+        function joinFromMenuAsP2() {
+            const code = document.getElementById('menu-peer-input').value;
+            connectAsPlayer2(code, 'menu-p2-status');
+        }
+
+        function connectAsPlayer2(rawCode, statusElementId) {
+            const hostId = (rawCode || '').trim().toUpperCase();
+            const statusEl = document.getElementById(statusElementId);
+            if (!hostId) return;
+
+            initPeerNetwork(() => {
+                statusEl.innerText = "ULANMOQDA...";
+                const conn = peer.connect(hostId);
+                conn.on('open', () => {
+                    dataConn = conn;
+                    isGuestPlayer2 = true;
+
+                    // O'yin ekraniga o'tish va 2-o'yinchi rejimini yoqish
+                    document.getElementById('dendy-menu').style.display = 'none';
+                    document.getElementById('menu-join-modal').style.display = 'none';
+                    document.getElementById('p2-modal').style.display = 'none';
+                    document.getElementById('game-screen').style.display = 'block';
+                    loadSavedLayout();
+
+                    const badge = document.getElementById('player-badge');
+                    badge.innerText = '👥 P2 (2-PULT)';
+                    badge.classList.add('p2-active');
+                    document.getElementById('status-text').innerText = "EKRAN KUTILMOQDA...";
+                });
+                conn.on('error', (err) => {
+                    statusEl.innerText = "ULANISH XATOSI: Kodni tekshiring.";
+                });
             });
         }
 
+        function copyRoomCode() {
+            if (!myRoomCode) return;
+            navigator.clipboard?.writeText(myRoomCode);
+            document.getElementById('p2-status').innerText = "✔ Kod nusxalandi: " + myRoomCode;
+        }
+
+        // Tugma bosilganda: Guest bo'lsa P2 ga yuboradi, Host bo'lsa o'zida P1 ni boshqaradi
         function sendButtonDown(code) {
-            if (isRemotePlayer2 && peerConn && peerConn.open) {
-                peerConn.send({ type: 'down', code: code });
+            if (isGuestPlayer2) {
+                if (dataConn && dataConn.open) {
+                    dataConn.send({ type: 'down', code: code });
+                }
             } else if (nes) {
-                nes.buttonDown(currentController, code);
+                nes.buttonDown(1, code);
             }
         }
 
         function sendButtonUp(code) {
-            if (isRemotePlayer2 && peerConn && peerConn.open) {
-                peerConn.send({ type: 'up', code: code });
+            if (isGuestPlayer2) {
+                if (dataConn && dataConn.open) {
+                    dataConn.send({ type: 'up', code: code });
+                }
             } else if (nes) {
-                nes.buttonUp(currentController, code);
+                nes.buttonUp(1, code);
             }
         }
 
         /* ================= 4. CHITLAR (RAM PATCH + GAME GENIE) ================= */
-        const activeMemoryLocks = []; // { addr, val }
+        const activeMemoryLocks = [];
         const presetCheats = [
-            { name: "CONTRA: Cheksiz jon (P1)", addr: 0x0032, val: 0x1E },
-            { name: "CONTRA: Cheksiz jon (P2)", addr: 0x0033, val: 0x1E },
-            { name: "CONTRA: Spread (S) qurol", addr: 0x00AA, val: 0x03 },
+            { name: "CONTRA: 30 ta jon (P1)", addr: 0x0032, val: 0x1E },
+            { name: "CONTRA: 30 ta jon (P2)", addr: 0x0033, val: 0x1E },
+            { name: "CONTRA: Spread (S) qurol (P1)", addr: 0x00AA, val: 0x03 },
+            { name: "CONTRA: Spread (S) qurol (P2)", addr: 0x00AB, val: 0x03 },
             { name: "BATTLE TANK: O'lmaslik (P1)", addr: 0x0051, val: 0x09 },
             { name: "DUCK TALES: Cheksiz jon", addr: 0x00CA, val: 0x05 },
             { name: "JACKAL: Cheksiz jon", addr: 0x0053, val: 0x09 }
@@ -956,7 +1051,6 @@
             renderCheatsUI();
         }
 
-        // Game Genie 6-harfli kod dekoderi (NES ROM patch)
         const GG_LETTERS = "APZLGITYEOXUKSVN";
         function decodeGameGenie(code) {
             code = code.toUpperCase().trim();
@@ -991,7 +1085,6 @@
                 msg.innerText = "Noto'g'ri kod yoki o'yin yuklanmagan!";
                 return;
             }
-            // ROM banklariga patch qo'llash
             const offset = (decoded.address - 0x8000) % (nes.rom.rom.length * 0x4000);
             const bank = Math.floor(offset / 0x4000);
             const bankOffset = offset % 0x4000;
@@ -1039,7 +1132,7 @@
             applyStickModeUI();
         }
 
-        /* ================= JSNES EMULYATOR ================= */
+        /* ================= JSNES EMULYATOR (1-O'YINCHI HOST) ================= */
         let nes = null;
         let animId = null;
         const canvas = document.getElementById('nes-canvas');
@@ -1069,9 +1162,13 @@
 
         async function launchSelected() {
             const game = games[selectedIndex];
+            isGuestPlayer2 = false;
             document.getElementById('dendy-menu').style.display = 'none';
             document.getElementById('game-screen').style.display = 'block';
+            document.getElementById('nes-canvas').style.display = 'block';
+            document.getElementById('remote-video').style.display = 'none';
             loadSavedLayout();
+            initPeerNetwork(); // O'yin ochilishi bilan P2 xona kodini tayyorlab qo'yish
 
             const status = document.getElementById('status-text');
             status.innerText = "YUKLANMOQDA...";
@@ -1114,7 +1211,6 @@
                 status.innerText = game.name;
 
                 function frameLoop() {
-                    // Yoqilgan chitlarni har kadrda xotirada ushlab turish
                     if (nes && nes.cpu && nes.cpu.mem && activeMemoryLocks.length > 0) {
                         for (let i = 0; i < activeMemoryLocks.length; i++) {
                             nes.cpu.mem[activeMemoryLocks[i].addr] = activeMemoryLocks[i].val;
