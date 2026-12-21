@@ -395,8 +395,8 @@
 
         .dpad {
             display: grid;
-            grid-template-columns: 44px 44px 44px;
-            grid-template-rows: 44px 44px 44px;
+            grid-template-columns: 54px 54px 54px;
+            grid-template-rows: 54px 54px 54px;
             gap: 3px;
         }
         .pad-btn {
@@ -405,7 +405,7 @@
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             border-radius: 8px;
             font-family: 'Press Start 2P', monospace;
-            font-size: 11px;
+            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -449,32 +449,122 @@
             color: rgba(255, 255, 255, 0.9);
             border: 1.5px solid rgba(255, 255, 255, 0.45);
             border-radius: 14px;
-            padding: 8px 9px;
+            padding: 11px 12px;
             font-family: 'Press Start 2P', monospace;
-            font-size: 7px;
+            font-size: 8px;
         }
         .sys-btn.pressed {
             background: rgba(255, 242, 0, 0.45);
             border-color: #fff200;
         }
 
-        .ab-btns { display: flex; gap: 12px; }
+        .ab-btns { display: flex; gap: 14px; align-items: flex-end; }
+        .ab-btns .ab-btn:first-child { margin-top: 26px; }
         .ab-btn {
-            width: 56px;
-            height: 56px;
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
             background: rgba(200, 40, 0, 0.38);
             color: rgba(255, 242, 0, 0.95);
             border: 2px solid rgba(255, 242, 0, 0.65);
             font-family: 'Press Start 2P', monospace;
-            font-size: 13px;
+            font-size: 15px;
             display: flex;
             align-items: center;
             justify-content: center;
         }
+        .p2-cluster .pad-btn { border-color: rgba(117, 213, 255, 0.6); }
+        .p2-cluster .ab-btn {
+            background: rgba(27, 67, 184, 0.45);
+            border-color: rgba(117, 213, 255, 0.8);
+            color: #75d5ff;
+        }
+        .player-tag {
+            position: absolute;
+            top: -14px;
+            left: 0;
+            font-size: 7px;
+            color: #fff200;
+            text-shadow: 1px 1px 0 #000;
+            pointer-events: none;
+        }
+        .p2-cluster .player-tag { color: #75d5ff; }
         .ab-btn.pressed {
             background: rgba(255, 59, 48, 0.75);
             transform: scale(0.95);
+        }
+
+        /* ================= QIDIRUV VA JANRLAR ================= */
+        .search-row {
+            position: relative;
+            z-index: 6;
+            margin: 10px 12px 0 12px;
+        }
+        .search-row .retro-input {
+            margin-bottom: 6px;
+            font-size: 9px;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .genre-chips {
+            display: flex;
+            gap: 5px;
+            overflow-x: auto;
+            touch-action: pan-x;
+            padding-bottom: 2px;
+        }
+        .genre-chips::-webkit-scrollbar { display: none; }
+        .chip {
+            flex-shrink: 0;
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: 1.5px solid rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            padding: 6px 8px;
+            cursor: pointer;
+        }
+        .chip.active { background: #fff200; color: #000; border-color: #fff200; }
+        .genre-tag { font-size: 6px; color: #ffd27a; margin-left: 6px; flex-shrink: 0; }
+        .empty-list { font-size: 9px; text-align: center; color: #fff; padding: 20px 0; text-shadow: 2px 2px 0 #000; }
+        .retro-select {
+            width: 100%;
+            background: #000;
+            color: #fff200;
+            border: 1.5px solid #fff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* Xabar (toast) */
+        #toast {
+            display: none;
+            position: absolute;
+            top: 46px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 80;
+            background: rgba(0, 0, 0, 0.92);
+            border: 2px solid #75ff75;
+            color: #75ff75;
+            font-size: 8px;
+            padding: 9px 10px;
+            border-radius: 6px;
+            text-align: center;
+            line-height: 1.6;
+            width: 88%;
+            max-width: 340px;
+        }
+        #toast .hud-btn { margin: 6px 3px 0 3px; font-size: 8px; padding: 7px 8px; }
+        .hud-btn.on { background: #00a800; border-color: #fff; }
+        .local2p-only { display: none; }
+        body.local2p .local2p-only { display: inline; }
+        @media (orientation: portrait) {
+            /* 2 kishilik rejimda ekran tepaga, tugmalar pastga */
+            body.local2p canvas#nes-canvas,
+            body.local2p video#remote-video { object-position: 50% 84px; }
         }
     </style>
 </head>
@@ -538,6 +628,11 @@
             <div class="cartridge-title">9999 IN 1</div>
         </div>
 
+        <div class="search-row">
+            <input type="text" id="search-input" class="retro-input" placeholder="🔍 O'YIN QIDIRISH..." oninput="onSearchInput()" autocomplete="off">
+            <div class="genre-chips" id="genre-chips"></div>
+        </div>
+
         <div class="games-container" id="game-list"></div>
 
         <!-- YANGI O'YIN QO'SHISH OYNASI -->
@@ -556,6 +651,9 @@
 
             <div style="color:#aaa; font-size:7px; margin-bottom:4px;">O'yin nomi (menyuda ko'rinadigan):</div>
             <input type="text" id="new-game-title" class="retro-input" maxlength="20" placeholder="MASALAN: SUPER MARIO">
+
+            <div style="color:#aaa; font-size:7px; margin-bottom:4px;">Janri:</div>
+            <select id="new-game-genre" class="retro-select"></select>
 
             <button class="dendy-btn start" style="width:100%;" id="upload-submit-btn" onclick="uploadGameToServer()">
                 🚀 TIZIMGA SAQLASH VA OCHISH
@@ -584,6 +682,7 @@
                 <button class="dendy-btn" onclick="moveSelection(-1)">▲</button>
                 <button class="dendy-btn" onclick="moveSelection(1)">▼</button>
             </div>
+            <button class="dendy-btn join-p2-menu" id="menu-local2p-btn" onclick="toggleLocal2P()">👥 1 TEL</button>
             <button class="dendy-btn join-p2-menu" onclick="openMenuJoinModal()">🌐 2P</button>
             <button class="dendy-btn add-rom" onclick="openUploadModal()">+ O'YIN</button>
             <button class="dendy-btn start" onclick="launchSelected()">START</button>
@@ -596,6 +695,11 @@
             <span id="status-text">YUKLANMOQDA...</span>
             <div class="hud-actions">
                 <button class="hud-btn" id="player-badge">👤 P1</button>
+                <button class="hud-btn" onclick="saveState('manual')">💾 SAQLA</button>
+                <button class="hud-btn" onclick="loadState('manual')">📂 YUKLA</button>
+                <button class="hud-btn" id="local2p-btn" onclick="toggleLocal2P()">👥 1 TEL</button>
+                <button class="hud-btn" id="vibro-btn" onclick="toggleVibration()">📳</button>
+                <button class="hud-btn" id="gamepad-badge" style="display:none">🎮</button>
                 <button class="hud-btn" id="online-p2-btn" onclick="toggleModal('p2-modal')">🌐 2P</button>
                 <button class="hud-btn" id="cheat-btn" onclick="toggleModal('cheat-modal')">⚡ CHIT</button>
                 <button class="hud-btn" id="stick-mode-btn" onclick="toggleStickMode()">🕹 STIK</button>
@@ -641,6 +745,8 @@
             <div id="p2-status" style="color:#75d5ff; margin-top:6px; font-size:7px;"></div>
         </div>
 
+        <div id="toast"></div>
+
         <!-- Tahrirlash oynasi -->
         <div id="edit-banner">
             <span id="orient-label">VERTIKAL</span> rejim uchun bloklarni suring yoki +/- bosing.
@@ -662,6 +768,7 @@
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-dpad', 0.1)">+</button>
             </div>
+            <span class="player-tag local2p-only">P1</span>
             <div class="dpad" id="dpad-grid">
                 <button class="pad-btn diag" data-btns="4,6">↖</button>
                 <button class="pad-btn" data-btns="4">▲</button>
@@ -696,7 +803,41 @@
                 <button class="scale-btn" onclick="scaleCluster('cluster-ab', -0.1)">-</button>
                 <button class="scale-btn" onclick="scaleCluster('cluster-ab', 0.1)">+</button>
             </div>
+            <span class="player-tag local2p-only">P1</span>
             <div class="ab-btns">
+                <button class="ab-btn" data-btns="1">B</button>
+                <button class="ab-btn" data-btns="0">A</button>
+            </div>
+        </div>
+
+        <!-- 4-BLOK: 2-O'YINCHI (bitta telefonda) D-PAD -->
+        <div class="control-cluster p2-cluster" id="cluster-p2-dpad" style="display:none">
+            <div class="scale-tools">
+                <button class="scale-btn" onclick="scaleCluster('cluster-p2-dpad', -0.1)">-</button>
+                <button class="scale-btn" onclick="scaleCluster('cluster-p2-dpad', 0.1)">+</button>
+            </div>
+            <span class="player-tag">P2</span>
+            <div class="dpad" data-player="2">
+                <button class="pad-btn diag" data-btns="4,6">↖</button>
+                <button class="pad-btn" data-btns="4">▲</button>
+                <button class="pad-btn diag" data-btns="4,7">↗</button>
+                <button class="pad-btn" data-btns="6">◄</button>
+                <div style="background:rgba(117,213,255,0.08);border-radius:50%;"></div>
+                <button class="pad-btn" data-btns="7">►</button>
+                <button class="pad-btn diag" data-btns="5,6">↙</button>
+                <button class="pad-btn" data-btns="5">▼</button>
+                <button class="pad-btn diag" data-btns="5,7">↘</button>
+            </div>
+        </div>
+
+        <!-- 5-BLOK: 2-O'YINCHI B / A -->
+        <div class="control-cluster p2-cluster" id="cluster-p2-ab" style="display:none">
+            <div class="scale-tools">
+                <button class="scale-btn" onclick="scaleCluster('cluster-p2-ab', -0.1)">-</button>
+                <button class="scale-btn" onclick="scaleCluster('cluster-p2-ab', 0.1)">+</button>
+            </div>
+            <span class="player-tag">P2</span>
+            <div class="ab-btns" data-player="2">
                 <button class="ab-btn" data-btns="1">B</button>
                 <button class="ab-btn" data-btns="0">A</button>
             </div>
@@ -711,36 +852,104 @@
         // MUHIM: Render.com dagi bot serveringiz manzilini shu yerga yozing!
         const API_SERVER_URL = "https://dendy2.onrender.com";
 
+        const GENRES = {
+            action: "JANG",
+            adventure: "SARGUZASHT",
+            race: "POYGA",
+            sport: "SPORT",
+            puzzle: "MANTIQ",
+            pack: "TO'PLAM",
+            other: "BOSHQA"
+        };
+
+        // Yangi o'yin qo'shsangiz — ro'yxat OXIRIGA qo'shing (bot tugmalari ?game=N raqamiga bog'langan)
         const baseGames = [
-            { name: "CONTRA", rom: "Contra (USA).nes" },
-            { name: "BATTLE TANK", rom: "Battle Tank (U).nes" },
-            { name: "DUCK TALES", rom: "DuckTales (USA).nes" },
-            { name: "JACKAL", rom: "Jackal (USA).nes" },
-            { name: "TETRIS", rom: "Tetris (USA) (Tengen) (Unl).nes" },
-            { name: "CONTRA FORCE", rom: "Contra Force (USA).nes" },
-            { name: "NINJA TURTLES", rom: "Teenage Mutant Ninja Turtles (USA).nes" },
-            { name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes" },
-            { name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" },
-            { name: "SUPER MARIO BROS", rom: "Super Mario Bros. (World).nes" }
+            { name: "CONTRA", rom: "Contra (USA).nes", genre: "action" },
+            { name: "BATTLE TANK", rom: "Battle Tank (U).nes", genre: "action" },
+            { name: "DUCK TALES", rom: "DuckTales (USA).nes", genre: "adventure" },
+            { name: "JACKAL", rom: "Jackal (USA).nes", genre: "action" },
+            { name: "TETRIS", rom: "Tetris (USA) (Tengen) (Unl).nes", genre: "puzzle" },
+            { name: "CONTRA FORCE", rom: "Contra Force (USA).nes", genre: "action" },
+            { name: "NINJA TURTLES", rom: "Teenage Mutant Ninja Turtles (USA).nes", genre: "adventure" },
+            { name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes", genre: "pack" },
+            { name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes", genre: "pack" },
+            { name: "SUPER MARIO BROS", rom: "Super Mario Bros. (World).nes", genre: "adventure" }
         ];
 
         let games = [...baseGames];
         let selectedIndex = 0;
+        let visibleIdx = [];
+        let searchText = '';
+        let activeGenre = 'all';
+        let playCounts = {};
         const listContainer = document.getElementById('game-list');
 
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function renderGenreChips() {
+            const box = document.getElementById('genre-chips');
+            const chips = [['all', 'HAMMASI'], ['top', '🔥 TOP'], ...Object.entries(GENRES)];
+            box.innerHTML = '';
+            chips.forEach(([key, label]) => {
+                if (key !== 'all' && key !== 'top' && !games.some(g => (g.genre || 'other') === key)) return;
+                const b = document.createElement('button');
+                b.className = 'chip' + (activeGenre === key ? ' active' : '');
+                b.innerText = label;
+                b.onclick = () => { activeGenre = key; renderGenreChips(); renderList(); };
+                box.appendChild(b);
+            });
+            const sel = document.getElementById('new-game-genre');
+            if (sel && !sel.options.length) {
+                Object.entries(GENRES).forEach(([k, v]) => {
+                    const o = document.createElement('option');
+                    o.value = k; o.innerText = v;
+                    sel.appendChild(o);
+                });
+                sel.value = 'action';
+            }
+        }
+
+        function computeVisible() {
+            const q = searchText.trim().toUpperCase();
+            let idxs = games.map((g, i) => i).filter(i => {
+                const g = games[i];
+                if (q && !g.name.toUpperCase().includes(q)) return false;
+                if (activeGenre !== 'all' && activeGenre !== 'top' && (g.genre || 'other') !== activeGenre) return false;
+                return true;
+            });
+            if (activeGenre === 'top') {
+                idxs = idxs.filter(i => playCounts[games[i].name.toUpperCase()])
+                    .sort((a, b) => (playCounts[games[b].name.toUpperCase()] || 0) - (playCounts[games[a].name.toUpperCase()] || 0));
+            }
+            return idxs;
+        }
+
         function renderList() {
+            visibleIdx = computeVisible();
+            if (visibleIdx.length && !visibleIdx.includes(selectedIndex)) selectedIndex = visibleIdx[0];
             listContainer.innerHTML = '';
-            games.forEach((g, idx) => {
+            if (!visibleIdx.length) {
+                listContainer.innerHTML = `<div class="empty-list">${activeGenre === 'top' ? "HALI STATISTIKA YO'Q" : "HECH NARSA TOPILMADI"}</div>`;
+                return;
+            }
+            visibleIdx.forEach(idx => {
+                const g = games[idx];
                 const numStr = String(idx + 1).padStart(2, '0');
                 const row = document.createElement('div');
                 row.className = 'game-row' + (idx === selectedIndex ? ' selected' : '');
-                const badgeHtml = g.uploader ? `<span class="user-badge">+${g.uploader}</span>` : '';
+                const badgeHtml = g.uploader ? `<span class="user-badge">+${escapeHtml(g.uploader)}</span>` : '';
+                const plays = playCounts[g.name.toUpperCase()];
+                const extra = activeGenre === 'top' && plays
+                    ? `<span class="genre-tag">${plays}▶</span>`
+                    : (activeGenre === 'all' && g.genre ? `<span class="genre-tag">${GENRES[g.genre] || ''}</span>` : '');
                 row.innerHTML = `
                     <div class="game-left">
                         <span class="pointer">${idx === selectedIndex ? '►' : ''}</span>
-                        <span>${numStr}. ${g.name}</span>
+                        <span>${numStr}. ${escapeHtml(g.name)}</span>
                     </div>
-                    ${badgeHtml}
+                    ${badgeHtml || extra}
                 `;
                 row.onclick = () => {
                     if (selectedIndex === idx) launchSelected();
@@ -748,11 +957,44 @@
                 };
                 listContainer.appendChild(row);
             });
+            const sel = listContainer.querySelector('.selected');
+            if (sel) sel.scrollIntoView({ block: 'nearest' });
+        }
+
+        function onSearchInput() {
+            searchText = document.getElementById('search-input').value;
+            renderList();
         }
 
         function moveSelection(dir) {
-            selectedIndex = (selectedIndex + dir + games.length) % games.length;
+            if (!visibleIdx.length) return;
+            const pos = visibleIdx.indexOf(selectedIndex);
+            selectedIndex = visibleIdx[(pos + dir + visibleIdx.length) % visibleIdx.length];
             renderList();
+        }
+
+        const API_BASE = API_SERVER_URL.replace(/\/$/, '');
+
+        async function fetchPlayCounts() {
+            try {
+                const resp = await fetch(`${API_BASE}/api/top`);
+                if (!resp.ok) return;
+                const data = await resp.json();
+                playCounts = {};
+                (data.top || []).forEach(t => { playCounts[String(t.name).toUpperCase()] = t.plays; });
+                if (activeGenre === 'top') renderList();
+            } catch (e) {}
+        }
+
+        function reportPlay(game) {
+            try {
+                fetch(`${API_BASE}/api/play`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ game: game.name, uid: tg.initDataUnsafe?.user?.id || null }),
+                    keepalive: true
+                }).catch(() => {});
+            } catch (e) {}
         }
 
         /* ================= SERVERDAN UMUMIY O'YINLARNI YUKLASH ================= */
@@ -764,7 +1006,9 @@
                 const data = await resp.json();
                 if (data && Array.isArray(data.games)) {
                     games = [...baseGames, ...data.games];
+                    renderGenreChips();
                     renderList();
+                    applyDirectGameParam();
                 }
             } catch (e) {
                 console.log("Community o'yinlarni yuklashda xato:", e);
@@ -816,6 +1060,7 @@
                 formData.append("rom", selectedUploadFile);
                 formData.append("title", titleVal || selectedUploadFile.name.replace(/\.nes$/i, ''));
                 formData.append("uploader", uploaderName);
+                formData.append("genre", document.getElementById('new-game-genre').value || 'other');
 
                 const resp = await fetch(`${API_SERVER_URL.replace(/\/$/, '')}/api/upload`, {
                     method: "POST",
@@ -834,6 +1079,9 @@
                 statusEl.innerText = "✔ SAQLANDI! Endi hammaga ko'rinadi.";
                 games.push(res.game);
                 selectedIndex = games.length - 1;
+                searchText = ''; activeGenre = 'all';
+                document.getElementById('search-input').value = '';
+                renderGenreChips();
                 renderList();
 
                 setTimeout(() => {
@@ -850,20 +1098,38 @@
 
         /* ================= VERTIKAL / GORIZONTAL ALOHIDA JOYLASHUV ================= */
         let isEditMode = false;
-        const clusterIds = ['cluster-dpad', 'cluster-mid', 'cluster-ab'];
-        const clusterScales = { 'cluster-dpad': 1, 'cluster-mid': 1, 'cluster-ab': 1 };
+        const clusterIds = ['cluster-dpad', 'cluster-mid', 'cluster-ab', 'cluster-p2-dpad', 'cluster-p2-ab'];
+        const clusterScales = { 'cluster-dpad': 1, 'cluster-mid': 1, 'cluster-ab': 1, 'cluster-p2-dpad': 1, 'cluster-p2-ab': 1 };
 
         function getOrientationKey() {
             return window.innerWidth > window.innerHeight ? 'landscape' : 'portrait';
         }
 
+        // Bitta telefonda 2 kishi rejimi uchun tugmalar joylashuvi alohida saqlanadi
+        function getLayoutKey() {
+            return getOrientationKey() + (local2P ? '_2p' : '');
+        }
+
         function applyDefaultPositionsForOrientation(orient) {
-            clusterScales['cluster-dpad'] = 1;
-            clusterScales['cluster-mid'] = 1;
-            clusterScales['cluster-ab'] = 1;
+            clusterIds.forEach(id => clusterScales[id] = 1);
             const dpad = document.getElementById('cluster-dpad');
             const mid = document.getElementById('cluster-mid');
             const ab = document.getElementById('cluster-ab');
+            const p2dpad = document.getElementById('cluster-p2-dpad');
+            const p2ab = document.getElementById('cluster-p2-ab');
+
+            if (local2P) {
+                const sc = orient === 'landscape' ? 0.85 : 0.75;
+                ['cluster-dpad', 'cluster-ab', 'cluster-p2-dpad', 'cluster-p2-ab'].forEach(id => clusterScales[id] = sc);
+                clusterScales['cluster-mid'] = 0.85;
+                const abBottom = orient === 'landscape' ? 'top: 64px;' : 'bottom: 190px;';
+                dpad.style.cssText = `left: 4px; bottom: 8px; transform: scale(${sc});`;
+                ab.style.cssText = `left: 8px; ${abBottom} transform: scale(${sc});`;
+                p2dpad.style.cssText = `right: 4px; bottom: 8px; transform: scale(${sc});`;
+                p2ab.style.cssText = `right: 8px; ${abBottom} transform: scale(${sc});`;
+                mid.style.cssText = 'left: 50%; top: 44px; transform: translateX(-50%) scale(0.85);';
+                return;
+            }
 
             if (orient === 'landscape') {
                 dpad.style.cssText = 'left: 22px; bottom: 24px; transform: scale(1);';
@@ -878,11 +1144,12 @@
 
         function loadSavedLayout() {
             applyStickModeUI();
+            applyLocal2PUI();
             const orient = getOrientationKey();
-            document.getElementById('orient-label').innerText = orient === 'landscape' ? 'GORIZONTAL' : 'VERTIKAL';
+            document.getElementById('orient-label').innerText = (orient === 'landscape' ? 'GORIZONTAL' : 'VERTIKAL') + (local2P ? ' 2P' : '');
 
             try {
-                const saved = JSON.parse(localStorage.getItem('dendy_layout_' + orient));
+                const saved = JSON.parse(localStorage.getItem('dendy_layout_' + getLayoutKey()));
                 if (!saved) {
                     applyDefaultPositionsForOrientation(orient);
                     return;
@@ -939,7 +1206,6 @@
 
         function saveAndExitEdit() {
             isEditMode = false;
-            const orient = getOrientationKey();
             document.getElementById('edit-layout-btn').classList.remove('active-edit');
             document.getElementById('edit-banner').style.display = 'none';
             const layoutData = {};
@@ -952,13 +1218,12 @@
                     scale: clusterScales[id]
                 };
             });
-            localStorage.setItem('dendy_layout_' + orient, JSON.stringify(layoutData));
+            localStorage.setItem('dendy_layout_' + getLayoutKey(), JSON.stringify(layoutData));
         }
 
         function resetLayoutDefault() {
-            const orient = getOrientationKey();
-            localStorage.removeItem('dendy_layout_' + orient);
-            applyDefaultPositionsForOrientation(orient);
+            localStorage.removeItem('dendy_layout_' + getLayoutKey());
+            applyDefaultPositionsForOrientation(getOrientationKey());
             if (isEditMode) {
                 isEditMode = false;
                 document.getElementById('edit-layout-btn').classList.remove('active-edit');
@@ -1296,6 +1561,7 @@
             window.EJS_pathtodata = 'https://cdn.emulatorjs.org/stable/data/';
             window.EJS_startOnLoaded = true;
             window.EJS_VirtualGamepadSettings = { enabled: false };
+            window.EJS_onGameStart = () => { offerResume(); startAutosave(); };
 
             const oldScript = document.getElementById('ejs-loader-script');
             if (oldScript) oldScript.remove();
@@ -1308,6 +1574,10 @@
 
         async function launchSelected() {
             const game = games[selectedIndex];
+            if (!game) return;
+            if (currentGame) return; // bitta sahifada bitta o'yin (RESET menyuga qaytaradi)
+            currentGame = game;
+            reportPlay(game);
             isGuestPlayer2 = false;
             document.getElementById('dendy-menu').style.display = 'none';
             document.getElementById('game-screen').style.display = 'block';
@@ -1322,7 +1592,12 @@
 
             try {
                 const romUrl = new URL(game.rom, window.location.href).href;
-                const resp = await fetch(romUrl);
+                let resp = await fetch(romUrl).catch(() => null);
+                if ((!resp || !resp.ok) && game.fallback) resp = await fetch(game.fallback).catch(() => null);
+                if (!resp) {
+                    status.innerText = "INTERNET XATOSI: " + game.rom;
+                    return;
+                }
                 if (!resp.ok) {
                     status.innerText = resp.status === 404
                         ? "O'YIN FAYLI HALI YUKLANMAGAN: " + game.rom
@@ -1366,6 +1641,8 @@
 
                 nes.loadROM(romBinary);
                 status.innerText = game.name;
+                offerResume();
+                startAutosave();
 
                 function frameLoop() {
                     if (nes && nes.cpu && nes.cpu.mem && activeMemoryLocks.length > 0) {
@@ -1382,28 +1659,328 @@
             }
         }
 
-        document.querySelectorAll('[data-btns]').forEach(btn => {
-            const codes = btn.getAttribute('data-btns').split(',').map(Number);
-            const press = (e) => {
+        /* ================= TEBRANISH (VIBRATSIYA) ================= */
+        let vibrationOn = localStorage.getItem('dendy_vibro') !== 'off';
+
+        function applyVibrationUI() {
+            const b = document.getElementById('vibro-btn');
+            b.classList.toggle('on', vibrationOn);
+            b.innerText = vibrationOn ? '📳' : '📴';
+        }
+
+        function toggleVibration() {
+            vibrationOn = !vibrationOn;
+            localStorage.setItem('dendy_vibro', vibrationOn ? 'on' : 'off');
+            applyVibrationUI();
+            haptic();
+        }
+
+        function haptic() {
+            if (!vibrationOn) return;
+            try {
+                if (tg.HapticFeedback && tg.isVersionAtLeast && tg.isVersionAtLeast('6.1')) {
+                    tg.HapticFeedback.impactOccurred('light');
+                } else if (navigator.vibrate) {
+                    navigator.vibrate(12);
+                }
+            } catch (e) {}
+        }
+
+        function resumeAudio() {
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        /* ================= TUGMALARNI 1- YOKI 2-O'YINCHIGA YUBORISH ================= */
+        function setBtn(player, code, down) {
+            if (player === 1) {
+                if (down) sendButtonDown(code); else sendButtonUp(code);
+                return;
+            }
+            if (window.EJS_emulator && window.EJS_emulator.gameManager) {
+                window.EJS_emulator.gameManager.simulateInput(1, EJS_KEY_MAP[code], down ? 1 : 0);
+            } else if (nes) {
+                if (down) nes.buttonDown(2, code); else nes.buttonUp(2, code);
+            }
+        }
+
+        /* Barmoq bilan tugmadan tugmaga surish mumkin (masalan ▲ dan ► ga yoki B dan A ga) */
+        function bindTouchZone(container, player) {
+            const touches = new Map();
+            let pressedCodes = new Set();
+            const buttons = Array.from(container.querySelectorAll('[data-btns]'));
+
+            function recompute() {
+                const els = new Set();
+                touches.forEach(pt => {
+                    const hit = document.elementFromPoint(pt.x, pt.y);
+                    const el = hit && hit.closest('[data-btns]');
+                    if (el && container.contains(el)) els.add(el);
+                });
+                const codes = new Set();
+                els.forEach(el => el.getAttribute('data-btns').split(',').forEach(c => codes.add(Number(c))));
+                buttons.forEach(el => el.classList.toggle('pressed', els.has(el)));
+                pressedCodes.forEach(c => { if (!codes.has(c)) setBtn(player, c, false); });
+                let newPress = false;
+                codes.forEach(c => { if (!pressedCodes.has(c)) { setBtn(player, c, true); newPress = true; } });
+                if (newPress) haptic();
+                pressedCodes = codes;
+            }
+
+            container.addEventListener('touchstart', (e) => {
                 if (isEditMode) return;
                 e.preventDefault();
-                btn.classList.add('pressed');
-                if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-                codes.forEach(c => sendButtonDown(c));
-            };
-            const release = (e) => {
+                resumeAudio();
+                for (const t of e.changedTouches) touches.set(t.identifier, { x: t.clientX, y: t.clientY });
+                recompute();
+            }, { passive: false });
+            container.addEventListener('touchmove', (e) => {
                 if (isEditMode) return;
                 e.preventDefault();
-                btn.classList.remove('pressed');
-                codes.forEach(c => sendButtonUp(c));
+                for (const t of e.changedTouches) {
+                    if (touches.has(t.identifier)) touches.set(t.identifier, { x: t.clientX, y: t.clientY });
+                }
+                recompute();
+            }, { passive: false });
+            const end = (e) => {
+                for (const t of e.changedTouches) touches.delete(t.identifier);
+                recompute();
             };
-            btn.addEventListener('touchstart', press, { passive: false });
-            btn.addEventListener('touchend', release, { passive: false });
-            btn.addEventListener('touchcancel', release, { passive: false });
-            btn.addEventListener('mousedown', press);
-            btn.addEventListener('mouseup', release);
-            btn.addEventListener('mouseleave', release);
+            container.addEventListener('touchend', end, { passive: false });
+            container.addEventListener('touchcancel', end, { passive: false });
+
+            // Kompyuterda sichqoncha bilan
+            container.addEventListener('mousedown', (e) => {
+                if (isEditMode) return;
+                resumeAudio();
+                touches.set('mouse', { x: e.clientX, y: e.clientY });
+                recompute();
+            });
+            window.addEventListener('mousemove', (e) => {
+                if (!touches.has('mouse')) return;
+                touches.set('mouse', { x: e.clientX, y: e.clientY });
+                recompute();
+            });
+            window.addEventListener('mouseup', () => {
+                if (!touches.has('mouse')) return;
+                touches.delete('mouse');
+                recompute();
+            });
+        }
+
+        document.querySelectorAll('.dpad, .ab-btns, .mid-btns').forEach(zone => {
+            bindTouchZone(zone, Number(zone.getAttribute('data-player') || 1));
         });
+
+        /* ================= BLUETOOTH / USB JOYSTIK (Gamepad API) ================= */
+        const gamepadPrev = [{}, {}];
+        // Standart joystik tugmalari -> NES kodlari (0=A, 1=B, 2=SELECT, 3=START, 4..7 = yo'nalishlar)
+        const GAMEPAD_MAP = { 0: 0, 1: 1, 2: 1, 3: 0, 8: 2, 9: 3, 12: 4, 13: 5, 14: 6, 15: 7 };
+
+        function pollGamepads() {
+            const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+            document.getElementById('gamepad-badge').style.display = pads.length ? 'inline-block' : 'none';
+            document.getElementById('gamepad-badge').innerText = '🎮' + (pads.length > 1 ? ' x' + pads.length : '');
+            pads.slice(0, 2).forEach((gp, i) => {
+                // Ikkinchi joystik — 2-o'yinchi. Onlayn P2 mehmon bo'lsa, bitta joystik uning o'zi.
+                const player = (i === 1 && !isGuestPlayer2) ? 2 : 1;
+                if (i === 1 && isGuestPlayer2) return;
+                const state = {};
+                Object.entries(GAMEPAD_MAP).forEach(([bi, code]) => {
+                    const b = gp.buttons[bi];
+                    if (b && (b.pressed || b.value > 0.5)) state[code] = true;
+                });
+                const ax = gp.axes[0] || 0, ay = gp.axes[1] || 0;
+                if (ax < -0.5) state[6] = true;
+                if (ax > 0.5) state[7] = true;
+                if (ay < -0.5) state[4] = true;
+                if (ay > 0.5) state[5] = true;
+                const prev = gamepadPrev[i];
+                for (let c = 0; c < 8; c++) {
+                    if (state[c] && !prev[c]) setBtn(player, c, true);
+                    if (!state[c] && prev[c]) setBtn(player, c, false);
+                }
+                gamepadPrev[i] = state;
+            });
+            requestAnimationFrame(pollGamepads);
+        }
+
+        window.addEventListener('gamepadconnected', (e) => {
+            showToast(`🎮 JOYSTIK ULANDI!<br><small>${escapeHtml(e.gamepad.id.slice(0, 40))}</small>`, 2500);
+        });
+
+        /* ================= KLAVIATURA (kompyuterda) ================= */
+        const KEY_MAP_P1 = { ArrowUp: 4, ArrowDown: 5, ArrowLeft: 6, ArrowRight: 7, KeyX: 0, KeyZ: 1, ShiftRight: 2, ShiftLeft: 2, Enter: 3 };
+        const KEY_MAP_P2 = { KeyW: 4, KeyS: 5, KeyA: 6, KeyD: 7, KeyK: 0, KeyJ: 1 };
+        function onKey(e, down) {
+            if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT')) return;
+            if (document.getElementById('game-screen').style.display !== 'block') {
+                if (down && e.code === 'ArrowUp') moveSelection(-1);
+                if (down && e.code === 'ArrowDown') moveSelection(1);
+                if (down && e.code === 'Enter') launchSelected();
+                return;
+            }
+            if (e.repeat) { e.preventDefault(); return; }
+            if (e.code in KEY_MAP_P1) { e.preventDefault(); setBtn(1, KEY_MAP_P1[e.code], down); }
+            else if (local2P && e.code in KEY_MAP_P2) { e.preventDefault(); setBtn(2, KEY_MAP_P2[e.code], down); }
+            else if (down && e.code === 'F5') { e.preventDefault(); saveState('manual'); }
+            else if (down && e.code === 'F9') { e.preventDefault(); loadState('manual'); }
+        }
+        window.addEventListener('keydown', e => onKey(e, true));
+        window.addEventListener('keyup', e => onKey(e, false));
+
+        /* ================= BITTA TELEFONDA 2 KISHI ================= */
+        let local2P = localStorage.getItem('dendy_local2p') === 'on';
+
+        function applyLocal2PUI() {
+            document.body.classList.toggle('local2p', local2P);
+            ['cluster-p2-dpad', 'cluster-p2-ab'].forEach(id => {
+                document.getElementById(id).style.display = local2P ? 'block' : 'none';
+            });
+            document.getElementById('local2p-btn').classList.toggle('on', local2P);
+            document.getElementById('menu-local2p-btn').innerText = local2P ? '👥 1 TEL ✔' : '👥 1 TEL';
+        }
+
+        function toggleLocal2P(forceOn) {
+            local2P = forceOn === true ? true : !local2P;
+            localStorage.setItem('dendy_local2p', local2P ? 'on' : 'off');
+            if (isEditMode) saveAndExitEdit();
+            applyLocal2PUI();
+            const onGame = document.getElementById('game-screen').style.display === 'block';
+            if (onGame) loadSavedLayout();
+            if (local2P) {
+                const portrait = window.innerHeight > window.innerWidth;
+                showToast("👥 2 KISHILIK REJIM YOQILDI!<br>Chapda — 1-o'yinchi, o'ngda — 2-o'yinchi." +
+                    (portrait ? "<br>📱 Telefonni yotqizib (gorizontal) o'ynash qulayroq." : "") +
+                    "<br>O'yin menyusida <b>2 PLAYERS</b> ni tanlang.", 4500);
+            } else {
+                showToast("👤 1 KISHILIK REJIM", 1500);
+            }
+        }
+
+        /* ================= XABAR (TOAST) ================= */
+        let toastTimer = null;
+        function showToast(html, ms, buttons) {
+            const t = document.getElementById('toast');
+            const host = document.getElementById('game-screen').style.display === 'block'
+                ? document.getElementById('game-screen') : document.getElementById('dendy-menu');
+            if (t.parentElement !== host) host.appendChild(t);
+            t.innerHTML = html;
+            (buttons || []).forEach(([label, fn]) => {
+                const b = document.createElement('button');
+                b.className = 'hud-btn active-edit';
+                b.innerHTML = label;
+                b.onclick = () => { t.style.display = 'none'; fn(); };
+                t.appendChild(b);
+            });
+            t.style.display = 'block';
+            clearTimeout(toastTimer);
+            if (ms) toastTimer = setTimeout(() => { t.style.display = 'none'; }, ms);
+        }
+
+        /* ================= O'YINNI SAQLASH (IndexedDB) ================= */
+        let currentGame = null;
+        let autosaveTimer = null;
+
+        function idbOpen() {
+            return new Promise((resolve, reject) => {
+                const req = indexedDB.open('dendy_saves', 1);
+                req.onupgradeneeded = () => req.result.createObjectStore('states');
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+        async function idbSet(key, val) {
+            const db = await idbOpen();
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction('states', 'readwrite');
+                tx.objectStore('states').put(val, key);
+                tx.oncomplete = () => resolve();
+                tx.onerror = () => reject(tx.error);
+            });
+        }
+        async function idbGet(key) {
+            const db = await idbOpen();
+            return new Promise((resolve, reject) => {
+                const req = db.transaction('states', 'readonly').objectStore('states').get(key);
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function saveKey(slot) {
+            return (currentGame ? currentGame.rom : 'none') + '::' + slot;
+        }
+
+        function captureState() {
+            if (window.EJS_emulator && window.EJS_emulator.gameManager && window.EJS_emulator.gameManager.getState) {
+                return { kind: 'ejs', data: window.EJS_emulator.gameManager.getState() };
+            }
+            if (nes && nes.cpu) {
+                const st = nes.toJSON();
+                delete st.romData; // ROM o'zi saqlanmaydi — joy tejash uchun
+                return { kind: 'jsnes', data: st };
+            }
+            return null;
+        }
+
+        async function saveState(slot, silent) {
+            if (isGuestPlayer2) { if (!silent) showToast("Faqat 1-o'yinchi saqlay oladi", 1500); return; }
+            const st = captureState();
+            if (!st || !currentGame) { if (!silent) showToast("O'yin hali yuklanmagan", 1500); return; }
+            try {
+                await idbSet(saveKey(slot), { ...st, time: Date.now() });
+                if (!silent) { showToast('💾 SAQLANDI!', 1200); haptic(); }
+            } catch (e) {
+                if (!silent) showToast('Saqlab bo\'lmadi: ' + e.message, 2500);
+            }
+        }
+
+        async function loadState(slot) {
+            if (isGuestPlayer2 || !currentGame) return;
+            try {
+                const st = await idbGet(saveKey(slot));
+                if (!st) { showToast("Bu o'yin uchun saqlangan joy yo'q.<br>Avval 💾 SAQLA ni bosing.", 2200); return; }
+                applyState(st);
+                showToast('📂 YUKLANDI!', 1200);
+                haptic();
+            } catch (e) {
+                showToast('Yuklab bo\'lmadi: ' + e.message, 2500);
+            }
+        }
+
+        function applyState(st) {
+            if (st.kind === 'ejs' && window.EJS_emulator && window.EJS_emulator.gameManager) {
+                window.EJS_emulator.gameManager.loadState(st.data);
+            } else if (st.kind === 'jsnes' && nes) {
+                const romData = nes.romData;
+                nes.fromJSON({ ...st.data, romData });
+                audioSamplesL = []; audioSamplesR = [];
+            }
+        }
+
+        // O'yin boshlanganda oldingi saqlangan joyni taklif qilamiz
+        async function offerResume() {
+            if (!currentGame || isGuestPlayer2) return;
+            try {
+                const [m, a] = await Promise.all([idbGet(saveKey('manual')), idbGet(saveKey('auto'))]);
+                const latest = [m, a].filter(Boolean).sort((x, y) => y.time - x.time)[0];
+                if (!latest) return;
+                const when = new Date(latest.time).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+                showToast(`Oldingi o'yin topildi (${when})`, 8000, [
+                    ['▶ DAVOM ETTIRISH', () => { applyState(latest); haptic(); }],
+                    ['✖ YANGIDAN', () => {}]
+                ]);
+            } catch (e) {}
+        }
+
+        function startAutosave() {
+            clearInterval(autosaveTimer);
+            autosaveTimer = setInterval(() => saveState('auto', true), 60000);
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && currentGame) saveState('auto', true);
+        });
+        window.addEventListener('pagehide', () => { if (currentGame) saveState('auto', true); });
 
         const stickZone = document.getElementById('analog-stick-zone');
         const stickKnob = document.getElementById('analog-knob');
@@ -1476,19 +2053,41 @@
         });
         stickZone.addEventListener('touchcancel', resetStick);
 
-        function resetConsole() {
+        async function resetConsole() {
+            if (currentGame && !isGuestPlayer2) await saveState('auto', true);
             if (animId) cancelAnimationFrame(animId);
             window.location.href = window.location.pathname;
         }
 
-        renderList();
-        fetchCommunityGames();
-
         const urlParams = new URLSearchParams(window.location.search);
-        const directGame = urlParams.get('game');
-        if (directGame !== null && games[parseInt(directGame)]) {
-            selectedIndex = parseInt(directGame);
-            launchSelected();
+        if (urlParams.get('local2p') === '1') {
+            local2P = true;
+            localStorage.setItem('dendy_local2p', 'on');
+        }
+
+        let directGameHandled = false;
+        function applyDirectGameParam() {
+            if (directGameHandled) return;
+            const directGame = urlParams.get('game');
+            if (directGame === null) { directGameHandled = true; return; }
+            const idx = parseInt(directGame);
+            if (games[idx]) {
+                directGameHandled = true;
+                selectedIndex = idx;
+                launchSelected();
+            }
+        }
+
+        renderGenreChips();
+        renderList();
+        applyVibrationUI();
+        applyLocal2PUI();
+        requestAnimationFrame(pollGamepads);
+        applyDirectGameParam();
+        fetchCommunityGames();
+        fetchPlayCounts();
+        if (urlParams.get('local2p') === '1') {
+            showToast("👥 BITTA TELEFONDA 2 KISHI<br>O'yinni tanlang va START bosing.", 3500);
         }
     </script>
 </body>
