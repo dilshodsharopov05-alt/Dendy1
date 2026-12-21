@@ -709,7 +709,7 @@
         if (tg.setHeaderColor) tg.setHeaderColor('#881400');
 
         // MUHIM: Render.com dagi bot serveringiz manzilini shu yerga yozing!
-        const API_SERVER_URL = "https://SIZNING-RENDER-MANZILINGIZ.onrender.com";
+        const API_SERVER_URL = "https://dendy2.onrender.com";
 
         const baseGames = [
             { name: "CONTRA", rom: "Contra (USA).nes" },
@@ -720,7 +720,8 @@
             { name: "CONTRA FORCE", rom: "Contra Force (USA).nes" },
             { name: "NINJA TURTLES", rom: "Teenage Mutant Ninja Turtles (USA).nes" },
             { name: "150 IN 1 PACK", rom: "150-in-1 (Mapper 202) [p1][!].nes" },
-            { name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" }
+            { name: "350 IN 1 PACK", rom: "350-in-1 (Menu).nes" },
+            { name: "SUPER MARIO BROS", rom: "Super Mario Bros. (World).nes" }
         ];
 
         let games = [...baseGames];
@@ -1323,7 +1324,9 @@
                 const romUrl = new URL(game.rom, window.location.href).href;
                 const resp = await fetch(romUrl);
                 if (!resp.ok) {
-                    status.innerText = "XATO (" + resp.status + "): " + game.rom;
+                    status.innerText = resp.status === 404
+                        ? "O'YIN FAYLI HALI YUKLANMAGAN: " + game.rom
+                        : "XATO (" + resp.status + "): " + game.rom;
                     return;
                 }
                 const arrayBuffer = await resp.arrayBuffer();
